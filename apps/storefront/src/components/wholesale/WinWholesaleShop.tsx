@@ -521,17 +521,17 @@ export function WinWholesaleShop() {
           <div className="lg:col-span-7 flex flex-col gap-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand/15 border border-brand/40 text-blue-200 w-fit backdrop-blur-sm">
               <BadgeCheck className="w-4 h-4 text-blue-300" />
-              <span className="text-xs font-bold tracking-wider uppercase">Direct-From-Factory Sourcing</span>
+              <span className="text-xs font-bold tracking-wider uppercase">সরাসরি ফ্যাক্টরি থেকে সোর্সিং</span>
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight leading-tight font-extrabold">
-              The Country's Premier{" "}
+              দেশের সেরা{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-sky-300 to-emerald-300">
-                Dropshipping &amp; Wholesale
+                ড্রপশিপিং ও পাইকারি
               </span>{" "}
-              Reseller Platform
+              রিসেলার প্ল্যাটফর্ম
             </h1>
             <p className="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
-              Source verified fast-moving products at true factory cost. Automated blind-shipping dispatch straight to your end customer with full white-label packaging or bulk wholesale delivery to your outlet.
+              আসল ফ্যাক্টরি মূল্যে সংগ্রহ করুন যাচাইকৃত ও দ্রুত বিক্রয়যোগ্য সব পণ্য। আপনার নিজস্ব ব্র্যান্ডের নামে সরাসরি কাস্টমারের কাছে পৌঁছে যাবে অটোমেটেড ব্লাইন্ড-শিপিংয়ে, অথবা শোরুমের জন্য নিন বাল্ক পাইকারি ডেলিভারি।
             </p>
 
             {/* CTAs */}
@@ -541,14 +541,14 @@ export function WinWholesaleShop() {
                 className="px-6 py-3.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-sm shadow-md shadow-brand/25 flex items-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
               >
                 <Store className="w-4 h-4" />
-                <span>Explore Wholesale Catalog</span>
+                <span>পাইকারি ক্যাটালগ দেখুন</span>
               </a>
               <button
                 onClick={() => setIsLoginModalOpen(true)}
                 className="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-sm border border-white/20 backdrop-blur-sm flex items-center gap-2 transition-all"
               >
                 <UserPlus className="w-4 h-4 text-blue-300" />
-                <span>Open Reseller Account</span>
+                <span>রিসেলার অ্যাকাউন্ট খুলুন</span>
               </button>
             </div>
 
@@ -556,19 +556,19 @@ export function WinWholesaleShop() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-white/10">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-blue-400" />
-                <span className="text-xs font-bold text-slate-200">Verified ISO 9001</span>
+                <span className="text-xs font-bold text-slate-200">ভেরিফায়েড ISO 9001</span>
               </div>
               <div className="flex items-center gap-2">
                 <CreditCard className="w-5 h-5 text-emerald-400" />
-                <span className="text-xs font-bold text-slate-200">Net 30/60 B2B Credit</span>
+                <span className="text-xs font-bold text-slate-200">৩০/৬০ দিন B2B ক্রেডিট</span>
               </div>
               <div className="flex items-center gap-2">
                 <Truck className="w-5 h-5 text-sky-400" />
-                <span className="text-xs font-bold text-slate-200">99.4% Dispatch SLA</span>
+                <span className="text-xs font-bold text-slate-200">৯৯.৪% ডিসপ্যাচ নিশ্চয়তা</span>
               </div>
               <div className="flex items-center gap-2">
                 <Banknote className="w-5 h-5 text-purple-400" />
-                <span className="text-xs font-bold text-slate-200">Zero Capital Start</span>
+                <span className="text-xs font-bold text-slate-200">জিরো পুঁজিতে শুরু</span>
               </div>
             </div>
           </div>
