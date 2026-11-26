@@ -38,6 +38,10 @@ import {
   Plane,
   Dumbbell,
   Watch,
+  Globe,
+  Route,
+  ChevronRight,
+  Menu,
   LucideIcon,
 } from "lucide-react";
 import { INITIAL_WHOLESALE_CATALOG } from "./initialCatalog";
@@ -268,7 +272,7 @@ export function WinWholesaleShop() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-brand selection:text-white">
+    <div className="min-h-screen bg-[#f4f6f9] text-gray-800 font-sans selection:bg-brand selection:text-white">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl border border-slate-700 animate-in slide-in-from-bottom duration-200">
@@ -278,236 +282,182 @@ export function WinWholesaleShop() {
       )}
 
       {/* ======================================================== */}
-      {/* TOP UTILITY BAR                                          */}
+      {/* FREEDESH-STYLE STICKY BRAND HEADER                       */}
       {/* ======================================================== */}
-      <header className="sticky top-0 w-full z-40 bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-xs">
-        <div className="bg-slate-900 text-slate-300 text-[11px] border-b border-slate-800">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-9">
-            {/* Contacts & Net 30 badge */}
-            <div className="flex items-center gap-6">
-              <div className="flex items-center gap-1.5">
-                <Phone className="w-3.5 h-3.5 text-brand-light" />
-                <span className="text-white font-medium">+880 1800-946482</span>
-              </div>
-              <div className="hidden sm:flex items-center gap-1.5">
-                <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
-                <span>
-                  WhatsApp Wholesale: <strong className="text-white font-semibold">+880 1700-019283</strong>
-                </span>
-              </div>
-              <div className="hidden lg:flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-800 text-[10px]">
-                <CheckCircle2 className="w-3 h-3" />
-                <span className="font-semibold">Verified Net 30/60 B2B Terms Available</span>
-              </div>
-            </div>
+      <header className="bg-brand text-white sticky top-0 z-40 shadow-md">
+        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center gap-2 sm:gap-4 min-w-0">
+          {/* Logo */}
+          <a
+            href="/"
+            aria-label="WIN Wholesale Hub"
+            className="flex items-center gap-2.5 shrink-0"
+          >
+            <img
+              src="/brand/win-logo.png"
+              alt="WIN Wholesale Hub"
+              className="h-9 w-auto rounded-lg object-contain bg-white p-0.5"
+              onError={(e) => {
+                (e.target as HTMLElement).style.display = "none";
+              }}
+            />
+            <span className="text-base font-extrabold tracking-tight text-white whitespace-nowrap">
+              WIN Wholesale
+            </span>
+          </a>
 
-            {/* Currency selector & Authentication */}
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-1.5">
-                <CreditCard className="w-3.5 h-3.5 text-slate-400" />
-                <select
-                  value={currency}
-                  onChange={(e) => setCurrency(e.target.value as "BDT" | "USD")}
-                  className="bg-transparent text-slate-200 font-semibold outline-none cursor-pointer text-[11px]"
-                >
-                  <option value="BDT" className="bg-slate-900 text-white">BDT (৳)</option>
-                  <option value="USD" className="bg-slate-900 text-white">USD ($)</option>
-                </select>
-              </div>
-
-              <div className="h-3 w-px bg-slate-700" />
-
-              {user ? (
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span className="text-white font-semibold truncate max-w-[130px]">
-                      {user.fullName}
-                    </span>
-                    <span className="px-1.5 py-0.2 rounded bg-brand/30 text-blue-200 font-mono text-[10px]">
-                      ৳{walletBalance.toLocaleString()}
-                    </span>
-                  </div>
-                  <button
-                    onClick={() => setIsOrdersOpen(true)}
-                    className="text-slate-300 hover:text-white font-medium hover:underline"
-                  >
-                    My Orders
-                  </button>
-                  <button
-                    onClick={handleLogout}
-                    className="text-slate-400 hover:text-rose-400 font-medium ml-1"
-                  >
-                    Logout
-                  </button>
-                </div>
-              ) : (
-                <div className="flex items-center gap-2.5">
-                  <button
-                    onClick={() => setIsLoginModalOpen(true)}
-                    className="text-slate-300 hover:text-white font-medium transition-colors"
-                  >
-                    Reseller Apply
-                  </button>
-                  <span className="text-slate-600">|</span>
-                  <button
-                    onClick={() => setIsLoginModalOpen(true)}
-                    className="text-white hover:text-brand-light font-bold flex items-center gap-1 transition-colors"
-                  >
-                    <Lock className="w-3.5 h-3.5 text-brand-light" />
-                    <span>B2B Portal Login</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* ======================================================== */}
-        {/* MAIN NAVIGATION HEADER                                   */}
-        {/* ======================================================== */}
-        <div className="h-20 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-6">
-          {/* Logo & Slogan */}
-          <div className="flex items-center gap-4">
-            <a href="/" className="flex items-center gap-3 group">
-              <img
-                src="/brand/win-logo.png"
-                alt="WIN Wholesale Hub"
-                className="h-10 w-auto object-contain transition-transform group-hover:scale-105"
-                onError={(e) => {
-                  // Fallback icon if logo image not ready
-                  (e.target as HTMLElement).style.display = "none";
-                }}
-              />
-              <div className="flex flex-col">
-                <span className="text-base font-extrabold tracking-tight text-slate-900 leading-none">
-                  WIN Wholesale Hub
-                </span>
-                <span className="text-[10px] text-brand tracking-widest mt-1 font-bold uppercase">
-                  B2B &amp; DROPSHIP PLATFORM
-                </span>
-              </div>
-            </a>
-          </div>
-
-          {/* Catalog Search Field */}
-          <div className="hidden lg:flex items-center bg-slate-100/90 rounded-xl p-1 border border-slate-200 w-full max-w-md shadow-2xs focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-all">
-            <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="bg-transparent text-slate-700 text-xs px-3 py-2 outline-none cursor-pointer border-r border-slate-200 font-semibold"
-            >
-              <option value="All">All Niches</option>
-              <option value="Smart Gadgets">Smart Gadgets</option>
-              <option value="Kitchenware">Kitchenware</option>
-              <option value="Beauty & Care">Beauty &amp; Care</option>
-              <option value="Hardware & Tools">Hardware &amp; Tools</option>
-              <option value="Home & Living">Home &amp; Living</option>
-              <option value="Health & Wellness">Health &amp; Wellness</option>
-              <option value="Fitness & Sport">Fitness &amp; Sport</option>
-            </select>
-            <div className="flex items-center px-3 flex-1">
-              <Search className="w-4 h-4 text-slate-400 mr-2 shrink-0" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search SKU, MPN or Wholesale Product..."
-                className="bg-transparent text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none w-full font-medium"
-              />
-            </div>
-            {searchQuery && (
+          {/* Navigation */}
+          <nav className="hidden lg:flex items-center gap-0.5 ml-3 min-w-0">
+            <div className="relative group/cat">
               <button
-                onClick={() => setSearchQuery("")}
-                className="text-slate-400 hover:text-slate-600 p-1 mr-1"
+                type="button"
+                className="inline-flex items-center gap-1 px-2.5 py-2 text-sm font-medium text-blue-100 hover:text-white rounded-lg hover:bg-white/10"
+                aria-haspopup="menu"
               >
-                <X className="w-4 h-4" />
+                <span>Category</span>
+                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
-            )}
-          </div>
+              <div className="absolute top-full pt-1 z-50 hidden group-hover/cat:block group-focus-within/cat:block left-0">
+                <div className="flex items-start bg-white rounded-xl shadow-xl border border-gray-100" role="menu">
+                  <ul className="min-w-[220px] max-h-[70vh] overflow-y-auto py-1.5">
+                    {[
+                      { label: "All Categories", key: "All" },
+                      { label: "Smart Gadgets", key: "Smart Gadgets" },
+                      { label: "Kitchenware", key: "Kitchenware" },
+                      { label: "Beauty & Care", key: "Beauty & Care" },
+                      { label: "Hardware & Tools", key: "Hardware & Tools" },
+                      { label: "Home & Living", key: "Home & Living" },
+                      { label: "Health & Wellness", key: "Health & Wellness" },
+                      { label: "Fitness & Sport", key: "Fitness & Sport" },
+                    ].map((cat) => (
+                      <li key={cat.key} role="none">
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setSelectedCategory(cat.key);
+                            document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+                          }}
+                          className="w-full flex items-center justify-between gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-brand text-left"
+                        >
+                          <span>{cat.label}</span>
+                          <ChevronRight className="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
 
-          {/* Quick Nav Links */}
-          <nav className="hidden xl:flex items-center gap-6 text-xs font-semibold text-slate-600">
-            <a href="#catalog" className="hover:text-brand transition-colors">Wholesale Catalog</a>
-            <a href="#categories" className="hover:text-brand transition-colors">Categories</a>
-            <a href="#how-it-works" className="hover:text-brand transition-colors">How It Works</a>
-            <a href="#faqs" className="hover:text-brand transition-colors">Reseller FAQs</a>
+            <a
+              href="#categories"
+              className="px-2.5 py-2 text-sm font-medium text-blue-100 hover:text-white rounded-lg hover:bg-white/10 whitespace-nowrap"
+            >
+              Top Selling Products
+            </a>
+            <button
+              type="button"
+              onClick={() => setIsLoginModalOpen(true)}
+              className="px-2.5 py-2 text-sm font-medium text-blue-100 hover:text-white rounded-lg hover:bg-white/10 whitespace-nowrap"
+            >
+              Become a Seller
+            </button>
+            <a
+              href="#how-it-works"
+              className="px-2.5 py-2 text-sm font-medium text-blue-100 hover:text-white rounded-lg hover:bg-white/10 whitespace-nowrap"
+            >
+              Academy
+            </a>
+            <a
+              href="#faqs"
+              className="px-2.5 py-2 text-sm font-medium text-blue-100 hover:text-white rounded-lg hover:bg-white/10 whitespace-nowrap"
+            >
+              FAQ
+            </a>
+            <a
+              href="#pricing"
+              className="px-2.5 py-2 text-sm font-medium text-blue-100 hover:text-white rounded-lg hover:bg-white/10 whitespace-nowrap"
+            >
+              Pricing
+            </a>
           </nav>
 
-          {/* Actions: Purchase Order Cart Trigger & Reseller Drawer */}
-          <div className="flex items-center gap-3">
+          {/* Right Actions */}
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Currency Switcher */}
             <button
-              onClick={() => setIsCartOpen(true)}
-              className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 transition-all shadow-xs hover:border-brand/40 group"
+              type="button"
+              onClick={() => setCurrency(currency === "BDT" ? "USD" : "BDT")}
+              className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold text-blue-100 hover:bg-white/10 hover:text-white"
+              title="Switch Currency"
             >
-              <div className="relative">
-                <FileText className="w-5 h-5 text-brand" />
-                {totalCartItems > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-brand text-white text-[10px] font-extrabold flex items-center justify-center animate-bounce">
-                    {totalCartItems}
-                  </span>
-                )}
-              </div>
-              <div className="flex flex-col text-left">
-                <span className="text-[10px] text-slate-500 font-semibold leading-none">Purchase Order</span>
-                <span className="text-xs text-brand font-extrabold leading-none mt-1">
-                  {totalCartItems} Items / {formatPrice(totalCartAmount)}
-                </span>
-              </div>
+              <span className="uppercase">{currency}</span>
+              <ChevronDown className="h-3 w-3" aria-hidden="true" />
             </button>
 
-            {user ? (
+            <span className="hidden xl:inline-flex px-3.5 py-1.5 rounded-full bg-brand-secondary text-xs font-bold">
+              Hotline: +880 1800-946482
+            </span>
+
+            {totalCartItems > 0 && (
               <button
-                onClick={() => setIsOrdersOpen(true)}
-                className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200/80 hover:bg-blue-100 text-brand flex items-center justify-center font-bold text-xs shadow-2xs transition-colors"
-                title="My Wholesale Purchases"
+                type="button"
+                onClick={() => setIsCartOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition-colors"
               >
-                <User className="w-5 h-5" />
-              </button>
-            ) : (
-              <button
-                onClick={() => setIsLoginModalOpen(true)}
-                className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs shadow-sm shadow-brand/20 transition-all"
-              >
-                <KeyRound className="w-4 h-4" />
-                <span>Reseller Login</span>
+                <ShoppingCart className="w-3.5 h-3.5" />
+                <span>{totalCartItems}</span>
               </button>
             )}
+
+            {user ? (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsOrdersOpen(true)}
+                  className="hidden sm:inline px-3.5 py-1.5 rounded-full text-blue-100 hover:text-white text-sm font-semibold"
+                >
+                  {user.fullName} (৳{walletBalance.toLocaleString()})
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white text-brand hover:bg-blue-50 text-[13px] sm:text-sm font-bold whitespace-nowrap"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setIsLoginModalOpen(true)}
+                  className="hidden sm:inline px-4 py-2 rounded-full text-blue-100 hover:text-white text-sm font-semibold"
+                >
+                  Login
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsLoginModalOpen(true)}
+                  className="px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white text-brand hover:bg-blue-50 text-[13px] sm:text-sm font-bold whitespace-nowrap"
+                >
+                  <span className="sm:hidden">Register</span>
+                  <span className="hidden sm:inline">Start Selling</span>
+                </button>
+              </>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setIsLoginModalOpen(true)}
+              className="lg:hidden p-2 text-white hover:bg-white/10 rounded-lg"
+              aria-label="Open menu"
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            </button>
           </div>
         </div>
       </header>
-
-      {/* ======================================================== */}
-      {/* QUICK STATS & LIVE DISPATCH BANNER                       */}
-      {/* ======================================================== */}
-      <section className="w-full bg-white text-slate-800 py-3 px-4 sm:px-6 lg:px-8 border-b border-slate-200">
-        <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-6 flex-wrap">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span className="text-xs text-emerald-800 tracking-wide uppercase font-extrabold">
-                Live Wholesale Hub
-              </span>
-            </div>
-            <div className="hidden sm:flex items-center gap-2 text-slate-600 text-xs">
-              <Truck className="w-4 h-4 text-brand" />
-              <span>
-                Same-Day Metro Dispatch: <strong className="text-slate-900 font-bold">Orders before 3 PM</strong>
-              </span>
-            </div>
-            <div className="hidden md:flex items-center gap-2 text-slate-600 text-xs">
-              <RefreshCw className="w-4 h-4 text-emerald-600" />
-              <span>Zero Inventory Capital Required</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg text-slate-700 text-xs">
-              <ShieldCheck className="w-4 h-4 text-brand" />
-              <span className="font-semibold text-slate-800">14,280+ Active Resellers</span>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* ======================================================== */}
       {/* SECTION 1: VIBRANT HERO SHOWCASE BANNER                  */}
@@ -581,387 +531,504 @@ export function WinWholesaleShop() {
       </section>
 
       {/* ======================================================== */}
-      {/* SECTION 2: "OUR CATEGORIES" SOURCING DIRECTORY           */}
+      {/* SECTION 2: TOP SELLING / FEATURED NICHES (FREEDESH)      */}
       {/* ======================================================== */}
-      <section id="categories" className="w-full bg-slate-50 py-16 px-4 sm:px-6 lg:px-8 border-b border-slate-200">
-        <div className="max-w-[1440px] mx-auto flex flex-col gap-8">
-          {/* Header & Category Search */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-2">
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2">
-                <LayoutGrid className="w-5 h-5 text-brand" />
-                <span className="text-xs text-brand uppercase tracking-widest font-bold">
-                  Sourcing Directory
-                </span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl text-slate-900 font-bold tracking-tight">
-                Our Categories
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-600">
-                Explore fast-turnover niches curated specifically for high profit-margin dropshipping.
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="flex items-center px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-800 w-full sm:w-72 shadow-2xs focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20">
-                <Search className="w-4 h-4 text-slate-400 mr-2 shrink-0" />
-                <input
-                  type="text"
-                  value={categorySearchQuery}
-                  onChange={(e) => setCategorySearchQuery(e.target.value)}
-                  placeholder="Filter 10+ categories..."
-                  className="bg-transparent text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none w-full font-medium"
-                />
-              </div>
-              <span className="text-xs text-slate-500 font-semibold px-2">
-                {filteredCategoryCards.length} Categories
-              </span>
-            </div>
-          </div>
-
-          {/* 10 Category Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            {filteredCategoryCards.map((cat, idx) => {
-              const isSelected = selectedCategory === cat.filterKey;
-              return (
-                <button
-                  key={idx}
-                  onClick={() => {
-                    setSelectedCategory(isSelected ? "All" : cat.filterKey);
-                    // Smooth scroll to catalog
-                    document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className={`group p-5 rounded-2xl bg-white border text-center flex flex-col items-center gap-3 transition-all duration-300 shadow-2xs hover:-translate-y-1 ${
-                    isSelected
-                      ? "border-brand ring-2 ring-brand/30 shadow-md"
-                      : "border-slate-200 hover:border-brand/40 hover:shadow-md"
-                  }`}
-                >
-                  <div
-                    className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-colors shadow-2xs ${
-                      isSelected
-                        ? "bg-brand text-white"
-                        : "bg-blue-50 text-brand group-hover:bg-brand group-hover:text-white"
-                    }`}
-                  >
-                    <cat.icon className="w-7 h-7" />
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-xs font-bold text-slate-900 group-hover:text-brand transition-colors">
-                      {cat.name}
-                    </span>
-                    <span className="text-[11px] text-slate-500 font-medium mt-1">
-                      {cat.count}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ======================================================== */}
-      {/* SECTION 3: "OUR PRODUCTS" 5-COLUMN WHOLESALE CATALOG     */}
-      {/* ======================================================== */}
-      <section id="catalog" className="w-full bg-white py-16 px-4 sm:px-6 lg:px-8 border-b border-slate-200">
-        <div className="max-w-[1440px] mx-auto flex flex-col gap-8">
-          {/* Section Toolbar */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-4 border-b border-slate-100">
-            <div className="flex flex-col gap-1">
-              <div className="flex items-center gap-2">
-                <Package className="w-5 h-5 text-brand" />
-                <span className="text-xs text-brand uppercase tracking-widest font-bold">
-                  Verified Inventory
-                </span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl text-slate-900 font-bold tracking-tight">
-                Our Products
-              </h2>
-              <span className="text-xs font-bold text-emerald-700">
-                {filteredProducts.length} wholesale products ready for immediate dispatch
-              </span>
-            </div>
-
-            {/* Filter Pills & Sorting */}
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
-                {["All", "Smart Gadgets", "Kitchenware", "Beauty & Care", "Hardware & Tools", "Health & Wellness", "Fitness & Sport"].map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
-                      selectedCategory === cat
-                        ? "bg-brand text-white shadow-xs"
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-2">
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as any)}
-                  className="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 outline-none cursor-pointer"
-                >
-                  <option value="featured">Sort: Featured</option>
-                  <option value="margin">Sort: Highest Margin %</option>
-                  <option value="price-asc">Wholesale Price: Low to High</option>
-                  <option value="price-desc">Wholesale Price: High to Low</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          {/* 5-Column High-Density Product Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
-            {filteredProducts.map((p) => {
-              const currentQty = cardQuantities[p.id] || p.moq;
-              return (
-                <div
-                  key={p.id}
-                  className="rounded-2xl bg-white border border-slate-200 hover:border-brand/40 transition-all duration-300 flex flex-col justify-between overflow-hidden shadow-2xs hover:shadow-lg group hover:-translate-y-1"
-                >
-                  <div>
-                    {/* Image with badges */}
-                    <div className="relative w-full h-48 bg-slate-100 overflow-hidden">
-                      <img
-                        src={p.image}
-                        alt={p.title}
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src =
-                            "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=600&q=80";
-                        }}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-md bg-white/95 backdrop-blur-md text-emerald-800 text-[11px] flex items-center gap-1.5 shadow-2xs font-bold border border-slate-200">
-                        <Zap className="w-3.5 h-3.5 text-emerald-600 fill-emerald-600" />
-                        <span>In Stock - 24h</span>
-                      </div>
-                      <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-slate-900/80 text-white font-mono text-[10px]">
-                        SKU: {p.sku}
-                      </div>
-                    </div>
-
-                    {/* Content */}
-                    <div className="p-4 flex flex-col gap-1.5">
-                      <span className="text-[10px] text-brand font-bold uppercase tracking-wider">
-                        {p.category}
-                      </span>
-                      <h3 className="text-xs font-bold text-slate-900 line-clamp-2 leading-tight">
-                        {p.title}
-                      </h3>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold border border-slate-200">
-                          MOQ: {p.moq} units
-                        </span>
-                        <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 text-[10px] font-bold border border-emerald-200">
-                          Earn {p.margin} Margin
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Pricing and Action */}
-                  <div className="p-4 pt-0 flex flex-col gap-3">
-                    <div className="flex items-baseline justify-between pt-2 border-t border-slate-100">
-                      <div className="flex flex-col">
-                        <span className="text-[10px] text-slate-500 font-medium">Wholesale Price</span>
-                        <span className="text-base font-extrabold text-brand">
-                          {formatPrice(p.price)}
-                        </span>
-                      </div>
-                      <div className="flex flex-col text-right">
-                        <span className="text-[10px] text-slate-400 font-medium">Suggested MSRP</span>
-                        <span className="text-xs text-slate-400 line-through font-semibold">
-                          {formatPrice(p.msrp)}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Quantity Stepper & Add to Order button */}
-                    <div className="flex items-center gap-2">
-                      <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-0.5 border border-slate-200">
-                        <button
-                          type="button"
-                          onClick={() => updateCardQuantity(p.id, -1, p.moq)}
-                          disabled={currentQty <= p.moq}
-                          className="w-6 h-6 rounded bg-white hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-xs disabled:opacity-30 disabled:hover:bg-white"
-                        >
-                          -
-                        </button>
-                        <span className="text-xs font-bold text-slate-800 min-w-6 text-center">
-                          {currentQty}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => updateCardQuantity(p.id, 1, p.moq)}
-                          className="w-6 h-6 rounded bg-white hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-xs"
-                        >
-                          +
-                        </button>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => handleAddToCart(p)}
-                        className="flex-1 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5"
-                      >
-                        <ShoppingCart className="w-4 h-4" />
-                        <span>Add to PO</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ======================================================== */}
-      {/* SECTION 4: VALUE PROPOSITION / SPECIAL FEATURES          */}
-      {/* ======================================================== */}
-      <section className="w-full bg-slate-50 py-16 px-4 sm:px-6 lg:px-8 border-b border-slate-200">
-        <div className="max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="p-8 rounded-3xl bg-white border border-slate-200 shadow-xs flex flex-col justify-between">
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-brand flex items-center justify-center">
-                <Truck className="w-7 h-7 text-brand" />
-              </div>
-              <h3 className="text-xl font-bold text-slate-900">Automated Blind-Drop Logistics API</h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                When you sell on Facebook, TikTok, Daraz, or your custom store, our automated dispatch handles picking, custom packaging with your brand label, and delivery with your sender information. Zero platform marks on the parcel.
-              </p>
-            </div>
-            <div className="mt-6 flex items-center gap-2 text-xs font-bold text-brand">
-              <span>Read Logistics Specifications</span>
-              <ArrowRight className="w-4 h-4" />
-            </div>
-          </div>
-
-          <div className="p-8 rounded-3xl bg-white border border-slate-200 shadow-xs flex flex-col justify-between">
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <Percent className="w-7 h-7 text-emerald-600" />
-              </div>
-              <h3 className="text-xl font-bold text-slate-900">Tiered Bulk Discount Volume Engine</h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Order by carton or pallet and unlock additional volume discounts of up to 35% off the base wholesale price. Instant calculation at checkout with guaranteed stock allocation for verified commercial resellers.
-              </p>
-            </div>
-            <div className="mt-6 flex items-center gap-2 text-xs font-bold text-emerald-700">
-              <span>View Volume Discount Tiers</span>
-              <ArrowRight className="w-4 h-4" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ======================================================== */}
-      {/* SECTION 5: HOW TO DO BUSINESS (5-STEP PIPELINE)          */}
-      {/* ======================================================== */}
-      <section id="how-it-works" className="w-full bg-white py-16 px-4 sm:px-6 lg:px-8 border-b border-slate-200">
-        <div className="max-w-[1440px] mx-auto flex flex-col gap-10">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="text-xs text-brand uppercase tracking-widest font-bold">
-              Streamlined Onboarding
-            </span>
-            <h2 className="text-2xl sm:text-3xl text-slate-900 font-bold tracking-tight">
-              How To Do Business With Us
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600">
-              From free account creation to receiving your first wholesale shipment in 5 simple steps.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+      <section id="categories" className="scroll-mt-20 bg-white py-16">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             {[
-              { step: "01", title: "Create Reseller Account", desc: "Sign up and verify your business or freelance identity in 2 minutes." },
-              { step: "02", title: "Browse Wholesale Catalog", desc: "Explore factory prices, high margins, and download HD product media." },
-              { step: "03", title: "List & Promote", desc: "Market products on Facebook, Daraz, or your online store at your retail price." },
-              { step: "04", title: "Submit Purchase Order", desc: "Order inventory for your shop or enter your customer delivery address." },
-              { step: "05", title: "Blind Dispatch & Settle", desc: "We blind-ship directly, collect COD, and credit profits to your wallet." },
-            ].map((s, idx) => (
-              <div
+              { name: "Tool Set", img: "https://freedesh.com/uploads/products/1789747881087-bc76994f71d7.jpg", filter: "Hardware & Tools" },
+              { name: "Indoor Security Cameras", img: "https://freedesh.com/uploads/products/1789747720643-5a1e4797d44f.jpg", filter: "Smart Gadgets" },
+              { name: "Gas Compressor", img: "https://freedesh.com/uploads/products/1793444307848-7d799218e0d2.jpg", filter: "Hardware & Tools" },
+              { name: "Knee Braces & Supports", img: "https://static-01.daraz.com.bd/p/77c3d7580f3bec7fbc02eacb354878c6.jpg", filter: "Health & Wellness" },
+              { name: "Juicer", img: "https://imrs.cartup.com/api/v1/image-resize?imageUrl=https://sl-dev-s3.s3.amazonaws.com/product/ba1d1f6cac5b24c6351a7584f2956ed2-1753173957063.webp&width=1600", filter: "Kitchenware" },
+              { name: "Rechargeable LED Flashlights", img: "https://static-01.daraz.com.bd/p/ea4c3db05fa972405b2173a05f44846b.jpg", filter: "Hardware & Tools" },
+              { name: "Massager", img: "https://freedesh.com/uploads/products/1794169882212-7cbc5605f431.jpg", filter: "Health & Wellness" },
+              { name: "Pedicure", img: "https://img.drz.lazcdn.com/g/kf/Sd5d3af9538cb475b9a4cf25a40919425V.jpg_720x720q80.jpg_.webp", filter: "Beauty & Care" },
+              { name: "Digital Quran", img: "https://static-01.daraz.com.bd/p/4e6bc21a3cfb3ab232b06f25d9c0aeac.jpg", filter: "All" },
+              { name: "Kinoki Detox Foot Patch", img: "https://sc04.alicdn.com/kf/H185b9d5662b1419fbbce656de71bf8aa7.jpg", filter: "Health & Wellness" },
+            ].map((item, idx) => (
+              <button
                 key={idx}
-                className="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-4 hover:border-brand/40 transition-colors"
+                type="button"
+                onClick={() => {
+                  setSelectedCategory(item.filter);
+                  document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+                }}
+                className="bg-white rounded-2xl p-3 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col text-left"
               >
-                <div>
-                  <span className="text-2xl font-black text-brand/30">{s.step}</span>
-                  <h4 className="text-sm font-bold text-slate-900 mt-2">{s.title}</h4>
-                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">{s.desc}</p>
+                <div className="aspect-square rounded-xl bg-gray-100 overflow-hidden mb-2 w-full">
+                  <img
+                    alt={item.name}
+                    className="h-full w-full object-cover"
+                    src={item.img}
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src =
+                        "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=600&q=80";
+                    }}
+                  />
                 </div>
-                <div className="w-6 h-6 rounded-full bg-blue-100 text-brand flex items-center justify-center font-bold text-xs">
-                  <Check className="w-3.5 h-3.5" />
+                <p className="text-[13px] font-bold text-gray-800 line-clamp-1">{item.name}</p>
+              </button>
+            ))}
+          </div>
+          <div className="flex justify-center mt-8">
+            <a
+              href="#catalog"
+              className="px-8 py-2.5 rounded-full on-brand bg-brand-hover text-sm font-bold disabled:opacity-60 inline-block"
+            >
+              See More
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ======================================================== */}
+      {/* SECTION 3: PAYMENT & DELIVERY PARTNERS STRIP             */}
+      {/* ======================================================== */}
+      <section className="border-b border-gray-100 bg-white">
+        <div className="max-w-7xl mx-auto px-4 py-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
+            পেমেন্ট ও ডেলিভারি পার্টনার
+          </p>
+          {["bKash", "Nagad", "Rocket", "SSLCommerz", "Pathao", "Steadfast", "RedX"].map((partner) => (
+            <span
+              key={partner}
+              className="text-sm font-extrabold text-gray-300 hover:text-gray-500 transition select-none"
+            >
+              {partner}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      {/* ======================================================== */}
+      {/* SECTION 4: WHY SELLERS CHOOSE US                         */}
+      {/* ======================================================== */}
+      <section className="max-w-7xl mx-auto px-4 py-16">
+        <h2 className="text-2xl lg:text-3xl font-extrabold text-center text-gray-900 mb-3">
+          কেন সেলাররা আমাদের বেছে নেন
+        </h2>
+        <p className="text-center text-gray-500 mb-10">
+          ইনভেন্টরি ছাড়া ই-কমার্স ব্যবসা চালাতে যা যা দরকার, সবই এখানে।
+        </p>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {[
+            {
+              icon: Package,
+              title: "জিরো ইনভেন্টরি",
+              desc: "আগে স্টক না কিনেই হাজারো প্রোডাক্ট বিক্রি করুন।",
+            },
+            {
+              icon: Globe,
+              title: "নিজস্ব ডোমেইন",
+              desc: "সাথে সাথে ফ্রি সাবডোমেইন, প্রো প্ল্যানে SSL সহ কাস্টম ডোমেইন।",
+            },
+            {
+              icon: Route,
+              title: "অটো অর্ডার রাউটিং",
+              desc: "অর্ডার স্বয়ংক্রিয়ভাবে সাপ্লায়ারের কাছে চলে যায় ফুলফিলমেন্টের জন্য।",
+            },
+            {
+              icon: Wallet,
+              title: "দ্রুত পেআউট",
+              desc: "যেকোনো সময় বিকাশ, নগদ বা ব্যাংকে টাকা তুলুন।",
+            },
+          ].map((feat, idx) => (
+            <div
+              key={idx}
+              className="group bg-white rounded-2xl border border-gray-100 shadow-sm p-6 hover:shadow-xl hover:-translate-y-1 hover:border-blue-100 transition-all duration-300"
+            >
+              <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                <feat.icon className="h-6 w-6 text-brand" />
+              </div>
+              <h3 className="font-bold text-gray-900 mb-1.5">{feat.title}</h3>
+              <p className="text-sm text-gray-500 leading-relaxed">{feat.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ======================================================== */}
+      {/* SECTION 5: HOW TO DO BUSINESS WITH US                    */}
+      {/* ======================================================== */}
+      <section id="how-it-works" className="max-w-5xl mx-auto px-4 pb-16">
+        <h2 className="text-2xl lg:text-3xl font-extrabold text-center text-gray-900 mb-3">
+          কিভাবে আমাদের মাধ্যমে বিজনেস করবেন
+        </h2>
+        <p className="text-center text-gray-500 mb-8">
+          কোনো ঝামেলা ছাড়াই মাত্র কয়েক ধাপে অনলাইনে নিজের বিজনেস শুরু করুন
+        </p>
+        <div className="bg-brand rounded-3xl p-6 lg:p-8 space-y-3">
+          {[
+            {
+              num: "1",
+              title: "অ্যাকাউন্ট তৈরি করুন",
+              desc: "ফ্রিতে অ্যাকাউন্ট খুলুন নিজস্ব ডোমেইনে স্টোর চালু করুন।",
+            },
+            {
+              num: "2",
+              title: "ফ্রিতে ই-কমার্স শিখুন",
+              desc: "বিনা খরচে হাতে-কলমে ই-কমার্স শিখুন, ব্যবসা শুরু করুন।",
+            },
+            {
+              num: "3",
+              title: "বিনা পুঁজিতে পণ্য বিক্রি শুরু করুন",
+              desc: "বাকিতে হাজারো পণ্য দেয়া হবে, অনলাইনে বিক্রি শুরু করুন।",
+            },
+            {
+              num: "4",
+              title: "প্রতি অর্ডারে ঝামেলাহীন লাভ করুন",
+              desc: "প্যাকেজিং ও ডেলিভারির দায়িত্ব আমাদের, লাভ থাকবে আপনার।",
+            },
+          ].map((step) => (
+            <div key={step.num} className="bg-white rounded-2xl px-5 py-4 flex items-center gap-4 min-w-0">
+              <span className="h-10 w-10 rounded-full bg-brand-secondary font-extrabold flex items-center justify-center shrink-0">
+                {step.num}
+              </span>
+              <div className="min-w-0">
+                <p className="font-bold text-gray-900">{step.title}</p>
+                <p className="text-sm text-gray-500">{step.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ======================================================== */}
+      {/* SECTION 6: NEW ARRIVALS                                  */}
+      {/* ======================================================== */}
+      <section id="new-arrivals" className="scroll-mt-20 bg-gradient-to-b from-slate-50 to-white border-y border-gray-100 py-16">
+        <div className="max-w-7xl mx-auto px-4">
+          <h2 className="text-2xl lg:text-3xl font-extrabold text-center text-gray-900 mb-3">
+            নতুন পণ্য
+          </h2>
+          <p className="text-center text-gray-500 mb-10 max-w-2xl mx-auto">
+            সর্বশেষ যোগ হওয়া প্রোডাক্টগুলো দেখুন — পাইকারি দাম ও লাভ দেখতে রেজিস্ট্রেশন করুন।
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            {catalog.slice(0, 10).map((p) => (
+              <div
+                key={`new-${p.id}`}
+                className="bg-white rounded-2xl p-3 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col"
+              >
+                <div className="aspect-square rounded-xl bg-gray-100 overflow-hidden mb-2">
+                  <img
+                    alt={p.title}
+                    className="h-full w-full object-cover"
+                    src={p.image}
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src =
+                        "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=600&q=80";
+                    }}
+                  />
                 </div>
+                <p className="text-[13px] font-bold text-gray-800 line-clamp-1">{p.title}</p>
+                <p className="text-[11px] text-gray-500 mt-1 mb-2">
+                  {user
+                    ? `Wholesale: ${formatPrice(p.price)} • Margin ${p.margin}`
+                    : "Register to see wholesale price and profit"}
+                </p>
+                <div className="flex flex-wrap gap-1 mb-2">
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-bold">
+                    In stock
+                  </span>
+                </div>
+                {user ? (
+                  <button
+                    type="button"
+                    onClick={() => handleAddToCart(p)}
+                    className="mt-auto w-full py-1.5 rounded-full bg-brand-cta text-xs font-bold text-center"
+                  >
+                    Add to PO
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setIsLoginModalOpen(true)}
+                    className="mt-auto w-full py-1.5 rounded-full bg-brand-cta text-xs font-bold text-center"
+                  >
+                    Register
+                  </button>
+                )}
               </div>
             ))}
           </div>
+          <div className="flex justify-center mt-8">
+            <a
+              href="#catalog"
+              className="px-8 py-2.5 rounded-full bg-gray-900 text-white text-sm font-bold hover:bg-black disabled:opacity-60 inline-block"
+            >
+              See More
+            </a>
+          </div>
         </div>
       </section>
 
       {/* ======================================================== */}
-      {/* SECTION 6: RESELLER FAQS ACCORDION                       */}
+      {/* SECTION 7: OUR PRODUCTS (CATALOG GRID)                   */}
       {/* ======================================================== */}
-      <section id="faqs" className="w-full bg-slate-50 py-16 px-4 sm:px-6 lg:px-8 border-b border-slate-200">
-        <div className="max-w-[800px] mx-auto flex flex-col gap-8">
-          <div className="text-center space-y-2">
-            <span className="text-xs text-brand uppercase tracking-widest font-bold">
-              Frequently Asked Questions
+      <section id="catalog" className="bg-gradient-to-b from-slate-50 to-blue-50/60 border-y border-gray-100 py-14">
+        <div className="max-w-7xl mx-auto px-4">
+          <h2 className="text-2xl lg:text-3xl font-extrabold text-center text-gray-900 mb-2">
+            আমাদের প্রোডাক্ট সমূহ
+          </h2>
+          <p className="text-center text-gray-500 text-sm mb-8">
+            469+ প্রোডাক্ট, যেগুলো আপনি খুব সহজেই অনলাইনে বিক্রি করতে পারবেন।
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            {(filteredProducts.length > 0 ? filteredProducts : catalog).slice(0, 10).map((p) => (
+              <div
+                key={`cat-${p.id}`}
+                className="bg-white rounded-2xl p-3 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col"
+              >
+                <div className="aspect-square rounded-xl bg-gray-100 overflow-hidden mb-2">
+                  <img
+                    src={p.image}
+                    alt={p.title}
+                    className="h-full w-full object-cover"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src =
+                        "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=600&q=80";
+                    }}
+                  />
+                </div>
+                <p className="text-[13px] font-bold text-gray-800 line-clamp-1">{p.title}</p>
+                <p className="text-[11px] text-gray-500 mt-1 mb-2">
+                  {user
+                    ? `Wholesale: ${formatPrice(p.price)} • Margin ${p.margin}`
+                    : "Register to see wholesale price and profit"}
+                </p>
+                <div className="flex flex-wrap gap-1 mb-2">
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-bold">
+                    In stock
+                  </span>
+                </div>
+                {user ? (
+                  <button
+                    type="button"
+                    onClick={() => handleAddToCart(p)}
+                    className="mt-auto w-full py-1.5 rounded-full bg-brand-cta text-xs font-bold text-center"
+                  >
+                    Add to PO
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setIsLoginModalOpen(true)}
+                    className="mt-auto w-full py-1.5 rounded-full bg-brand-cta text-xs font-bold text-center"
+                  >
+                    Register
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="flex justify-center mt-8">
+            <button
+              type="button"
+              onClick={() => setIsLoginModalOpen(true)}
+              className="px-8 py-2.5 rounded-full bg-gray-900 text-white text-sm font-bold hover:bg-black"
+            >
+              See More
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* ======================================================== */}
+      {/* SECTION 8: PRICING                                       */}
+      {/* ======================================================== */}
+      <section className="max-w-6xl mx-auto px-4 py-16" id="pricing">
+        <h2 className="text-2xl lg:text-3xl font-extrabold text-center text-gray-900 mb-3">
+          সহজ ও স্বচ্ছ প্রাইসিং
+        </h2>
+        <p className="text-center text-gray-500 mb-10">
+          পেইড প্ল্যান অথবা আলাদা ফ্রি ট্রায়াল প্ল্যান বেছে নিন। যেকোনো সময় আপগ্রেড করতে পারবেন।
+        </p>
+        <div className="grid sm:grid-cols-2 gap-5 max-w-3xl mx-auto">
+          <div
+            className="relative bg-white rounded-3xl border p-7 flex flex-col min-w-0 shadow-xl sm:scale-[1.02]"
+            style={{ borderColor: "var(--brand)" }}
+          >
+            <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-secondary text-[11px] font-extrabold px-3 py-1 rounded-full">
+              Most popular
             </span>
-            <h2 className="text-2xl sm:text-3xl text-slate-900 font-bold tracking-tight">
-              Reseller &amp; Wholesale Inquiries
-            </h2>
+            <p className="font-bold text-gray-900 text-lg">E-Commerce Entrepreneur Package</p>
+            <p className="text-sm text-gray-500">This package includes:</p>
+            <div>
+              <p className="text-4xl font-extrabold text-gray-900 mt-4">
+                <span className="text-lg font-semibold text-gray-400 line-through decoration-2 mr-2">
+                  ৳29,999
+                </span>
+                <span>৳9,999</span>
+                <span className="text-sm font-medium text-gray-400">/year</span>
+              </p>
+            </div>
+            <ul className="mt-5 space-y-2.5 text-sm text-gray-600 flex-1">
+              {[
+                "1 . Sell Unlimited Products Without Buying Stock",
+                "2. Domain, Hosting & React Website",
+                "3. Facebook Page Setup & Custom Logo/Cover Photo Design",
+                "4. Photo & Video Making Training",
+                "5. Business Ads Manager Setup",
+                "6. Payment Method Setup",
+                "7. Digital Marketing Training",
+                "8. Facebook Ad Training",
+                "9. Pixel & Event Setup",
+                "10. Work as Both Retailer and Supplier",
+                "11. 24/7 Support for All Your Business Problems",
+              ].map((feat, i) => (
+                <li key={i} className="flex items-start gap-2">
+                  <Check className="h-4 w-4 text-green-600 shrink-0 mt-0.5" />
+                  <span>{feat}</span>
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              onClick={() => setIsLoginModalOpen(true)}
+              className="mt-6 w-full py-3 rounded-full text-center text-sm font-bold on-brand bg-brand-hover"
+            >
+              Get started
+            </button>
           </div>
 
-          <div className="space-y-3">
-            {[
-              {
-                q: "What is the Minimum Order Quantity (MOQ) for wholesale products?",
-                a: "Each product has a defined MOQ (typically 4 to 12 units) for bulk pricing. If you are doing blind-dropshipping for individual customer orders, our automated system allows single-unit dispatch under your verified reseller account.",
-              },
-              {
-                q: "How does blind-dropshipping work with customer invoices?",
-                a: "Our warehouse packages every shipment with unbranded boxes and places your store name, logo, and retail invoice on the parcel. There is zero mention of WIN Wholesale Hub anywhere on the customer's package.",
-              },
-              {
-                q: "What payment methods are supported for wholesale purchases?",
-                a: "We support Reseller Account Wallet balance (instant ledger deduction), Cash on Delivery (COD) across Bangladesh via Steadfast/Pathao, Direct B2B Bank Transfer / Wire, and 30-day corporate trade credit (Net 30) for approved commercial partners.",
-              },
-              {
-                q: "What happens in case of customer returns or defective items?",
-                a: "Every product goes through our multi-point QA inspection before boxing. In the rare event a customer receives a defective or damaged product, our warehouse provides a no-hassle free replacement or full refund under our Master Reseller Quality Guarantee.",
-              },
-            ].map((faq, idx) => {
-              const isOpen = expandedFaq === idx;
-              return (
-                <div
-                  key={idx}
-                  className="rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-2xs"
-                >
-                  <button
-                    onClick={() => setExpandedFaq(isOpen ? null : idx)}
-                    className="w-full p-5 text-left flex items-center justify-between hover:bg-slate-50 transition-colors"
-                  >
-                    <span className="text-sm font-bold text-slate-900">{faq.q}</span>
-                    <ChevronDown
-                      className={`w-5 h-5 text-brand transition-transform duration-300 ${
-                        isOpen ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="px-5 pb-5 pt-1 text-slate-600 text-xs leading-relaxed border-t border-slate-100">
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+          <div
+            className="relative bg-white rounded-3xl border p-7 flex flex-col min-w-0 shadow-xl sm:scale-[1.02]"
+            style={{ borderColor: "var(--brand)" }}
+          >
+            <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-secondary text-[11px] font-extrabold px-3 py-1 rounded-full">
+              Most popular
+            </span>
+            <p className="font-bold text-gray-900 text-lg">WIN Mentor Package</p>
+            <p className="text-sm text-gray-500">Learn. Launch. Grow. Succeed.</p>
+            <div>
+              <p className="text-4xl font-extrabold text-gray-900 mt-4">
+                <span className="text-lg font-semibold text-gray-400 line-through decoration-2 mr-2">
+                  ৳46,000
+                </span>
+                <span>৳11,999</span>
+                <span className="text-sm font-medium text-gray-400">/year</span>
+              </p>
+            </div>
+            <ul className="mt-5 space-y-2.5 text-sm text-gray-600 flex-1">
+              {[
+                "Complete A to Z e-commerce training with a dedicated personal mentor who will guide, support, and assist you throughout the year to start, manage, and grow your online business.",
+                "Training Modules",
+                "1. Facebook Page Setup & Branding",
+                "2. AI Image & Video Editing",
+                "3. Business Asset Management",
+                "4. Payment Gateway Setup & Support",
+                "5. Digital Marketing & Facebook Ads Campaign",
+                "6. Modern E-commerce Website Development",
+                "7. Facebook Pixel & Event Setup",
+                "8. E-commerce & Dropshipping Management",
+                "9. Personal Mentor Support & Practical Guidance",
+                "Income Opportunities After Training",
+                "1. Retail Business Opportunity",
+                "2. Manufacturer Business Opportunity",
+                "3. Supplier Business Opportunity",
+                "4. Branch Ownership Opportunity",
+                "5. Trainer Career Opportunity",
+              ].map((feat, i) => (
+                <li key={i} className="flex items-start gap-2">
+                  <Check className="h-4 w-4 text-green-600 shrink-0 mt-0.5" />
+                  <span>{feat}</span>
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              onClick={() => setIsLoginModalOpen(true)}
+              className="mt-6 w-full py-3 rounded-full text-center text-sm font-bold on-brand bg-brand-hover"
+            >
+              Get started
+            </button>
           </div>
+        </div>
+      </section>
+
+      {/* ======================================================== */}
+      {/* SECTION 9: FAQ ACCORDION                                 */}
+      {/* ======================================================== */}
+      <section id="faqs" className="max-w-3xl mx-auto px-4 pb-16">
+        <h2 className="text-2xl lg:text-3xl font-extrabold text-center text-gray-900 mb-8">
+          সাধারণ জিজ্ঞাসা
+        </h2>
+        <div className="space-y-3">
+          {[
+            {
+              q: "কিভাবে বিক্রি শুরু করব?",
+              a: "ফ্রিতে রেজিস্টার করুন, একটি প্ল্যান বেছে নিন — অনুমোদনের পর আপনার স্টোর নিজস্ব সাবডোমেইনে সাথে সাথে চালু হয়ে যাবে।",
+            },
+            {
+              q: "আমার কি নিজের প্রোডাক্ট লাগবে?",
+              a: "না! আমাদের প্ল্যাটফর্মে থাকা শত শত যাচাইকৃত পাইকারি ও ড্রপশিপিং প্রোডাক্ট কোনো স্টক না কিনেই সরাসরি বিক্রি করতে পারবেন।",
+            },
+            {
+              q: "পেআউট কিভাবে কাজ করে?",
+              a: "অর্ডার ডেলিভারি সম্পন্ন হওয়ার সাথে সাথে আপনার লাভের অংশ আপনার ওয়ালেটে জমা হয় এবং বিকাশ, নগদ বা ব্যাংকে উত্তোলন করতে পারবেন।",
+            },
+            {
+              q: "নিজের ডোমেইন ব্যবহার করা যাবে?",
+              a: "হ্যাঁ, সাথে সাথে ফ্রি সাবডোমেইন পাবেন এবং প্রো প্ল্যানে আপনার নিজস্ব কাস্টম ডোমেইন SSL সহ যুক্ত করতে পারবেন।",
+            },
+            {
+              q: "প্রোডাক্ট ডেলিভারি কে করে?",
+              a: "আমাদের অটোমেটেড ফুলফিলমেন্ট টিম প্যাকেজিং থেকে শুরু করে Steadfast, Pathao ও RedX এর মাধ্যমে আপনার ব্র্যান্ডের নামে কাস্টমারের কাছে ডেলিভারি পৌঁছে দেয়।",
+            },
+          ].map((faq, idx) => {
+            const isOpen = expandedFaq === idx;
+            return (
+              <div
+                key={idx}
+                className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden"
+              >
+                <button
+                  type="button"
+                  onClick={() => setExpandedFaq(isOpen ? null : idx)}
+                  className="w-full flex items-center justify-between px-5 py-4 text-left"
+                >
+                  <span className="font-semibold text-gray-800 text-sm min-w-0 pr-2">
+                    {faq.q}
+                  </span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-gray-400 transition-transform ${
+                      isOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <p className="px-5 pb-4 text-sm text-gray-600">{faq.a}</p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ======================================================== */}
+      {/* SECTION 10: BOTTOM CTA BANNER                            */}
+      {/* ======================================================== */}
+      <section className="max-w-5xl mx-auto px-4 pb-12">
+        <div className="relative overflow-hidden rounded-3xl bg-brand-hero text-white p-10 lg:p-14 text-center">
+          <div className="pointer-events-none absolute -top-20 -left-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -right-16 h-64 w-64 rounded-full opacity-20 bg-brand-secondary blur-3xl" />
+          <h2 className="relative text-2xl lg:text-4xl font-extrabold mb-3 tracking-tight">
+            আপনার ব্যবসা শুরু করতে প্রস্তুত?
+          </h2>
+          <p className="relative text-blue-200 mb-7 max-w-xl mx-auto">
+            1,269+ সেলার ইনভেন্টরি ছাড়াই আয় করছেন — আজই যুক্ত হোন।
+          </p>
+          <button
+            type="button"
+            onClick={() => setIsLoginModalOpen(true)}
+            className="relative inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-brand-secondary font-bold shadow-lg transition-all hover:-translate-y-0.5"
+          >
+            <span>ফ্রিতে আপনার স্টোর তৈরি করুন</span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
         </div>
       </section>
 

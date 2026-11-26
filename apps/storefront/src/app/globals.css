@@ -10,7 +10,66 @@
   --color-brand-dark: #003f91;
   --color-brand-light: #e8f1ff;
   --color-brand-soft: #f4f8ff;
+  --brand: #1d46c9;
+  --brand-hover: #1638a3;
+  --brand-deep: #12246b;
+  --brand-fg: #ffffff;
+  --brand-secondary: #fbbf24;
+  --brand-secondary-hover: #e3a90a;
+  --brand-secondary-fg: #111827;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-jakarta), var(--font-sans);
+}
+
+.on-brand {
+  background-color: var(--brand);
+  color: var(--brand-fg);
+}
+
+.bg-brand-hover:hover {
+  background-color: var(--brand-hover);
+}
+
+.bg-brand-secondary {
+  background-color: var(--brand-secondary);
+  color: var(--brand-secondary-fg);
+}
+
+.bg-brand-secondary:hover {
+  background-color: var(--brand-secondary-hover);
+}
+
+.text-brand-secondary {
+  color: var(--brand-secondary);
+}
+
+.bg-brand-hero {
+  background-image: linear-gradient(to bottom right, var(--brand-deep), var(--brand), var(--brand));
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .bg-brand-hero {
+    background-image: linear-gradient(
+      to bottom right,
+      var(--brand-deep),
+      var(--brand),
+      color-mix(in srgb, var(--brand) 58%, #312e81)
+    );
+  }
+}
+
+.bg-brand-cta {
+  background-image: linear-gradient(to right, var(--brand), var(--brand));
+  color: var(--brand-fg);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .bg-brand-cta {
+    background-image: linear-gradient(
+      to right,
+      var(--brand),
+      color-mix(in srgb, var(--brand) 72%, white)
+    );
+  }
 }
 
