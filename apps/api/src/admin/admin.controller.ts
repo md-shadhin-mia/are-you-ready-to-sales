@@ -284,13 +284,13 @@ export class AdminController {
   }
 
   @Post("sellers")
-  @RequirePermission("students:suspend")
+  @RequirePermission("sellers:manage")
   async onboardSeller(@Body() dto: OnboardSellerDto) {
     return this.sellersService.onboardSeller(dto);
   }
 
   @Put("sellers/:id")
-  @RequirePermission("students:suspend")
+  @RequirePermission("sellers:manage")
   async updateSeller(
     @Param("id") id: string,
     @Body() dto: UpdateSellerDto,

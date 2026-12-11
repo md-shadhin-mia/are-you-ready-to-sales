@@ -8,19 +8,18 @@ import {
 import { StorageService } from "./storage.service";
 import { PresignedUrlRequestDto } from "./dto/storage.dto";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
-import { RolesGuard } from "../auth/roles.guard";
-import { Roles } from "../auth/roles.decorator";
-import { UserRole } from "@repo/db";
+import { DynamicPermissionsGuard } from "../auth/dynamic-permissions.guard";
+import { RequireAnyPermission } from "../auth/permissions.decorator";
 
 @ApiTags("Storage & Media")
 @Controller("api/v1/admin/media")
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, DynamicPermissionsGuard)
 @ApiBearerAuth()
 export class StorageController {
   constructor(private readonly storageService: StorageService) {}
 
   @Post("presigned-url")
-  @Roles(UserRole.SUPER_ADMIN, UserRole.INSTITUTE_ADMIN, UserRole.PRODUCT_MANAGER)
+  @RequireAnyPermission("catalog:create", "catalog:update", "cms:manage")
   @ApiOperation({
     summary: "Generate presigned MinIO/S3 upload URL for product media",
   })

@@ -17,9 +17,8 @@ import {
 import { CategoriesService } from "./categories.service";
 import { CreateCategoryDto, UpdateCategoryDto } from "./dto/category.dto";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
-import { RolesGuard } from "../auth/roles.guard";
-import { Roles } from "../auth/roles.decorator";
-import { UserRole } from "@repo/db";
+import { DynamicPermissionsGuard } from "../auth/dynamic-permissions.guard";
+import { RequirePermission } from "../auth/permissions.decorator";
 
 @ApiTags("Categories")
 @Controller("api/v1/categories")
@@ -42,8 +41,8 @@ export class CategoriesController {
   }
 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.SUPER_ADMIN, UserRole.INSTITUTE_ADMIN, UserRole.PRODUCT_MANAGER)
+  @UseGuards(JwtAuthGuard, DynamicPermissionsGuard)
+  @RequirePermission("catalog:create")
   @ApiBearerAuth()
   @ApiOperation({ summary: "Create a new product category" })
   @ApiResponse({ status: 201, description: "Category created" })
@@ -52,8 +51,8 @@ export class CategoriesController {
   }
 
   @Put(":id")
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.SUPER_ADMIN, UserRole.INSTITUTE_ADMIN, UserRole.PRODUCT_MANAGER)
+  @UseGuards(JwtAuthGuard, DynamicPermissionsGuard)
+  @RequirePermission("catalog:update")
   @ApiBearerAuth()
   @ApiOperation({ summary: "Update an existing category" })
   @ApiResponse({ status: 200, description: "Category updated" })
@@ -65,8 +64,8 @@ export class CategoriesController {
   }
 
   @Delete(":id")
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.SUPER_ADMIN, UserRole.INSTITUTE_ADMIN, UserRole.PRODUCT_MANAGER)
+  @UseGuards(JwtAuthGuard, DynamicPermissionsGuard)
+  @RequirePermission("catalog:update")
   @ApiBearerAuth()
   @ApiOperation({
     summary: "Delete category (prevented if linked products exist)",

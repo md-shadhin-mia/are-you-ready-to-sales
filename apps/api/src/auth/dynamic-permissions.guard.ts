@@ -7,7 +7,7 @@ import {
 import { Reflector } from "@nestjs/core";
 import { UserRole } from "@repo/db";
 import { ROLES_KEY } from "./roles.decorator";
-import { PERMISSIONS_KEY } from "./permissions.decorator";
+import { ANY_PERMISSIONS_KEY, PERMISSIONS_KEY } from "./permissions.decorator";
 import { PrismaService } from "../prisma/prisma.service";
 import { RedisService } from "../redis/redis.service";
 
@@ -25,16 +25,24 @@ export class DynamicPermissionsGuard implements CanActivate {
       [context.getHandler(), context.getClass()],
     );
 
+    const requiredAnyPermissions = this.reflector.getAllAndOverride<string[]>(
+      ANY_PERMISSIONS_KEY,
+      [context.getHandler(), context.getClass()],
+    );
+
     const requiredRoles = this.reflector.getAllAndOverride<UserRole[]>(
       ROLES_KEY,
       [context.getHandler(), context.getClass()],
     );
 
+    const hasRequiredPerms = Boolean(requiredPermissions && requiredPermissions.length > 0);
+    const hasRequiredAnyPerms = Boolean(
+      requiredAnyPermissions && requiredAnyPermissions.length > 0,
+    );
+    const hasRequiredRoles = Boolean(requiredRoles && requiredRoles.length > 0);
+
     // If no permission or role is required, allow access
-    if (
-      (!requiredPermissions || requiredPermissions.length === 0) &&
-      (!requiredRoles || requiredRoles.length === 0)
-    ) {
+    if (!hasRequiredPerms && !hasRequiredAnyPerms && !hasRequiredRoles) {
       return true;
     }
 
@@ -43,38 +51,62 @@ export class DynamicPermissionsGuard implements CanActivate {
       throw new ForbiddenException("Authentication required");
     }
 
+    const userRoles: string[] = Array.isArray(user.roles)
+      ? user.roles
+      : [user.role];
+
     // Super Admin has universal access
-    if (user.role === UserRole.SUPER_ADMIN || user.role === "SUPER_ADMIN") {
+    if (
+      user.role === UserRole.SUPER_ADMIN ||
+      user.role === "SUPER_ADMIN" ||
+      userRoles.includes(UserRole.SUPER_ADMIN) ||
+      userRoles.includes("SUPER_ADMIN")
+    ) {
       return true;
     }
 
-    // 1. Evaluate Legacy Roles if specified
-    if (requiredRoles && requiredRoles.length > 0) {
-      const hasRole = requiredRoles.includes(user.role);
-      // If endpoint only requires roles and no specific permissions, check role
-      if (!requiredPermissions || requiredPermissions.length === 0) {
-        if (!hasRole) {
-          throw new ForbiddenException(
-            `Access denied. Required roles: [${requiredRoles.join(", ")}]. Current role: ${user.role}`,
-          );
-        }
+    // 1. Evaluate Roles if specified
+    if (hasRequiredRoles && requiredRoles) {
+      const hasRole = requiredRoles.some(
+        (r) => r === user.role || userRoles.includes(r),
+      );
+      if (hasRole) {
         return true;
+      }
+      // If endpoint only requires roles and no dynamic permissions, deny now
+      if (!hasRequiredPerms && !hasRequiredAnyPerms) {
+        throw new ForbiddenException(
+          `Access denied. Required roles: [${requiredRoles.join(", ")}]. Current role: ${user.role}`,
+        );
       }
     }
 
     // 2. Evaluate Dynamic Permissions
-    if (requiredPermissions && requiredPermissions.length > 0) {
+    if (hasRequiredPerms || hasRequiredAnyPerms) {
       const userPermissions = await this.resolveUserPermissions(user.id, user.role);
 
       if (userPermissions.includes("*")) {
         return true;
       }
 
-      for (const reqPerm of requiredPermissions) {
-        const hasPermission = this.checkPermissionMatch(reqPerm, userPermissions);
-        if (!hasPermission) {
+      if (hasRequiredPerms && requiredPermissions) {
+        for (const reqPerm of requiredPermissions) {
+          const hasPermission = this.checkPermissionMatch(reqPerm, userPermissions);
+          if (!hasPermission) {
+            throw new ForbiddenException(
+              `Insufficient permissions: ${reqPerm} required`,
+            );
+          }
+        }
+      }
+
+      if (hasRequiredAnyPerms && requiredAnyPermissions) {
+        const matchedAny = requiredAnyPermissions.some((reqPerm) =>
+          this.checkPermissionMatch(reqPerm, userPermissions),
+        );
+        if (!matchedAny) {
           throw new ForbiddenException(
-            `Insufficient permissions: ${reqPerm} required`,
+            `Insufficient permissions: one of [${requiredAnyPermissions.join(", ")}] required`,
           );
         }
       }

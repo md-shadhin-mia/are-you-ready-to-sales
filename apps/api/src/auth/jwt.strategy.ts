@@ -38,6 +38,16 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         role: true,
         isActive: true,
         isVerified: true,
+        roleAssignments: {
+          select: {
+            role: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
       },
     });
 
@@ -45,6 +55,19 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new UnauthorizedException("User account is inactive or not found");
     }
 
-    return user;
+    const assignedRoleNames = (user.roleAssignments || []).map((ra) => ra.role.name);
+    const roles = Array.from(
+      new Set(
+        assignedRoleNames.length > 0
+          ? [user.role, ...assignedRoleNames]
+          : [user.role],
+      ),
+    );
+
+    const { roleAssignments: _, ...baseUser } = user;
+    return {
+      ...baseUser,
+      roles,
+    };
   }
 }

@@ -36,6 +36,11 @@ import BannersPage from "./pages/storefront/BannersPage";
 import FaqsPage from "./pages/storefront/FaqsPage";
 import { ComingSoonPage } from "./components/ComingSoonPage";
 import { apiClient } from "@repo/api-client";
+import {
+  canAccessTab,
+  getFirstPermittedTab,
+  isAuthorizedStaffUser,
+} from "./config/rbacAccess";
 
 export function App() {
   const [token, setToken] = useState<string | null>(
@@ -50,7 +55,16 @@ export function App() {
       apiClient.auth
         .getProfile(token)
         .then((profile) => {
+          if (!isAuthorizedStaffUser(profile)) {
+            localStorage.removeItem("admin_token");
+            setToken(null);
+            setUser(null);
+            return;
+          }
           setUser(profile);
+          setActiveTab((prev) =>
+            canAccessTab(profile, prev) ? prev : getFirstPermittedTab(profile),
+          );
         })
         .catch(() => {
           localStorage.removeItem("admin_token");
@@ -66,7 +80,7 @@ export function App() {
     localStorage.setItem("admin_token", accessToken);
     setToken(accessToken);
     setUser(loggedInUser);
-    setActiveTab("overview");
+    setActiveTab(getFirstPermittedTab(loggedInUser));
   };
 
   const handleLogout = () => {
@@ -257,7 +271,9 @@ export function App() {
       {/* Platform Governance */}
       {activeTab === "reviews" && <AdminReviewsPage token={token} />}
       {activeTab === "challenges" && <AdminChallengesPage token={token} />}
-      {activeTab === "roles" && <RolesManagerPage token={token} />}
+      {activeTab === "roles" && (
+        <RolesManagerPage token={token} currentUser={user} />
+      )}
     </AdminLayout>
   );
 }

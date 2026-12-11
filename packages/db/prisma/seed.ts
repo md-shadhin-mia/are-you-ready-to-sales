@@ -515,6 +515,8 @@ async function main() {
     { slug: "cms:manage", name: "Manage Site & CMS", module: "cms", description: "Site settings, pages, banners, FAQ, and About Us" },
     { slug: "employees:manage", name: "Manage Employees", module: "employees", description: "Employee records, commissions, and penalties" },
     { slug: "payroll:finalize", name: "Finalize Payroll", module: "employees", description: "Seal monthly salary sheets" },
+    { slug: "reviews:moderate", name: "Moderate Reviews", module: "reviews", description: "Inspect and publish or unpublish customer reviews" },
+    { slug: "challenges:manage", name: "Manage Milestones & XP", module: "gamification", description: "Inspect student milestones, challenges, and XP overview" },
   ];
 
   const permissionsMap = new Map<string, string>();
@@ -527,7 +529,7 @@ async function main() {
     permissionsMap.set(perm.slug, p.id);
   }
 
-  // System Roles Definition
+  // System & Common Feature Roles Definition
   const rolesData = [
     {
       name: "SUPER_ADMIN",
@@ -537,7 +539,7 @@ async function main() {
     },
     {
       name: "INSTITUTE_ADMIN",
-      description: "Institute manager with catalog, order, student, and finance permissions",
+      description: "Institute manager with catalog, order, student, finance, CMS, and governance permissions",
       isSystemRole: true,
       permissionSlugs: [
         "catalog:view",
@@ -552,6 +554,7 @@ async function main() {
         "students:view",
         "students:suspend",
         "students:verify",
+        "students:kyc_audit",
         "roles:manage",
         "subscriptions:manage",
         "branches:manage",
@@ -565,7 +568,10 @@ async function main() {
         "suppliers:manage",
         "reports:view",
         "wholesale:manage",
+        "cms:manage",
         "employees:manage",
+        "reviews:moderate",
+        "challenges:manage",
       ],
     },
     {
@@ -597,9 +603,75 @@ async function main() {
     },
     {
       name: "SUPPORT_AGENT",
-      description: "Customer service and order tracking agent",
+      description: "Customer service, order tracking, and review moderation agent",
       isSystemRole: true,
-      permissionSlugs: ["orders:read", "students:view", "catalog:view", "exchanges:manage"],
+      permissionSlugs: ["orders:read", "students:view", "catalog:view", "exchanges:manage", "reviews:moderate"],
+    },
+    {
+      name: "FINANCE_MANAGER",
+      description: "Finance & Payout Manager — payouts, financial ledgers, payment gateways, seller adjustments, and reports",
+      isSystemRole: true,
+      permissionSlugs: [
+        "finance:view_ledger",
+        "finance:payout",
+        "finance:gateways",
+        "sellers:approve_adjustment",
+        "reports:view",
+        "students:view",
+        "orders:read",
+      ],
+    },
+    {
+      name: "INVENTORY_PROCUREMENT_MANAGER",
+      description: "Inventory & Procurement Manager — warehouse stock, audit adjustments, suppliers, purchase orders, and returns",
+      isSystemRole: true,
+      permissionSlugs: [
+        "inventory:view",
+        "inventory:manage",
+        "purchases:manage",
+        "suppliers:manage",
+        "catalog:view",
+        "catalog:stock",
+        "reports:view",
+      ],
+    },
+    {
+      name: "TRAINING_MANAGER",
+      description: "Training & Campus Manager — branches, batches, student KYC verification, and Milestones & XP challenges",
+      isSystemRole: true,
+      permissionSlugs: [
+        "branches:manage",
+        "students:view",
+        "students:verify",
+        "students:kyc_audit",
+        "challenges:manage",
+      ],
+    },
+    {
+      name: "CMS_CONTENT_MANAGER",
+      description: "CMS & Content Manager — site settings, pages, About Us, platform banners, FAQs, and review moderation",
+      isSystemRole: true,
+      permissionSlugs: ["cms:manage", "reviews:moderate", "catalog:view"],
+    },
+    {
+      name: "HR_PAYROLL_MANAGER",
+      description: "HR & Payroll Manager — employees directory, commissions, disciplinary penalties, and salary sheet finalization",
+      isSystemRole: true,
+      permissionSlugs: ["employees:manage", "payroll:finalize", "students:view"],
+    },
+    {
+      name: "SELLER_WHOLESALE_MANAGER",
+      description: "Seller & Wholesale Manager — external sellers onboarding, support tickets, B2B wholesale orders, and credit accounts",
+      isSystemRole: true,
+      permissionSlugs: [
+        "sellers:manage",
+        "wholesale:manage",
+        "catalog:view",
+        "orders:read",
+        "inventory:view",
+        "reports:view",
+        "students:view",
+      ],
     },
     {
       name: "STUDENT",

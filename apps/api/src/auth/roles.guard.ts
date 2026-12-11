@@ -28,11 +28,20 @@ export class RolesGuard implements CanActivate {
     }
 
     // SUPER_ADMIN has access to everything
-    if (user.role === UserRole.SUPER_ADMIN) {
+    const userRoles: string[] = Array.isArray(user.roles)
+      ? user.roles
+      : [user.role];
+
+    if (
+      user.role === UserRole.SUPER_ADMIN ||
+      userRoles.includes(UserRole.SUPER_ADMIN)
+    ) {
       return true;
     }
 
-    const hasRole = requiredRoles.includes(user.role);
+    const hasRole = requiredRoles.some(
+      (role) => role === user.role || userRoles.includes(role),
+    );
     if (!hasRole) {
       throw new ForbiddenException(
         `Access denied. Required roles: [${requiredRoles.join(", ")}]. Current role: ${user.role}`,

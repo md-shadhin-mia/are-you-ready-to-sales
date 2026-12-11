@@ -4,6 +4,7 @@ import { apiClient } from "@repo/api-client";
 import { ShieldCheck, AlertCircle, Loader2 } from "lucide-react";
 
 import { WinLogo } from "../../components/WinLogo";
+import { isAuthorizedStaffUser } from "../../config/rbacAccess";
 
 interface LoginPageProps {
   onLoginSuccess: (user: any, token: string) => void;
@@ -22,6 +23,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
     try {
       const res = await apiClient.auth.login({ email, password });
+      if (!isAuthorizedStaffUser(res.user)) {
+        apiClient.auth.logout(res.accessToken).catch(() => {});
+        setError(
+          "Access denied: An active staff or admin role is required to sign in to the Admin Portal.",
+        );
+        return;
+      }
       onLoginSuccess(res.user, res.accessToken);
     } catch (err: any) {
       setError(err.message || "Failed to authenticate");

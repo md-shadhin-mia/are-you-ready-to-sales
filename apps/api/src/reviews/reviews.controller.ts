@@ -24,6 +24,8 @@ import {
 } from "./dto/review.dto";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { RolesGuard } from "../auth/roles.guard";
+import { DynamicPermissionsGuard } from "../auth/dynamic-permissions.guard";
+import { RequirePermission } from "../auth/permissions.decorator";
 import { Roles } from "../auth/roles.decorator";
 import { UserRole } from "@repo/db";
 import { Request } from "express";
@@ -110,8 +112,8 @@ export class ReviewsController {
 
   // 7. Admin platform reviews list (authenticated admin)
   @Get("admin/reviews")
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.INSTITUTE_ADMIN, UserRole.SUPER_ADMIN, UserRole.SUPPORT_AGENT)
+  @UseGuards(JwtAuthGuard, DynamicPermissionsGuard)
+  @RequirePermission("reviews:moderate")
   @ApiBearerAuth()
   @ApiOperation({ summary: "List all platform reviews for institute moderation" })
   listAdminReviews(@Query() query: QueryReviewsDto) {
@@ -120,8 +122,8 @@ export class ReviewsController {
 
   // 8. Admin publish toggle (authenticated admin)
   @Patch("admin/reviews/:id/publish")
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.INSTITUTE_ADMIN, UserRole.SUPER_ADMIN, UserRole.SUPPORT_AGENT)
+  @UseGuards(JwtAuthGuard, DynamicPermissionsGuard)
+  @RequirePermission("reviews:moderate")
   @ApiBearerAuth()
   @ApiOperation({ summary: "Toggle review publication status" })
   togglePublish(

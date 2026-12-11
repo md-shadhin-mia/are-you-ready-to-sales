@@ -23,6 +23,8 @@ import {
 } from "./dto/wholesale-order.dto";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { RolesGuard } from "../auth/roles.guard";
+import { DynamicPermissionsGuard } from "../auth/dynamic-permissions.guard";
+import { RequireAnyPermission } from "../auth/permissions.decorator";
 import { Roles } from "../auth/roles.decorator";
 import { UserRole } from "@repo/db";
 import { Request } from "express";
@@ -102,8 +104,8 @@ export class WholesaleController {
   // ----------------------------------------------------
 
   @Get("admin/wholesale/orders")
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.SUPER_ADMIN, UserRole.INSTITUTE_ADMIN, UserRole.ORDER_MANAGER)
+  @UseGuards(JwtAuthGuard, DynamicPermissionsGuard)
+  @RequireAnyPermission("wholesale:manage", "orders:dispatch")
   @ApiBearerAuth()
   @ApiOperation({ summary: "Global queue of all reseller wholesale orders" })
   listAdminOrders(@Query() query: QueryWholesaleOrdersDto) {
@@ -111,8 +113,8 @@ export class WholesaleController {
   }
 
   @Patch("admin/wholesale/orders/:id/status")
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.SUPER_ADMIN, UserRole.INSTITUTE_ADMIN, UserRole.ORDER_MANAGER)
+  @UseGuards(JwtAuthGuard, DynamicPermissionsGuard)
+  @RequireAnyPermission("wholesale:manage", "orders:dispatch")
   @ApiBearerAuth()
   @ApiOperation({ summary: "Update status and tracking of wholesale order" })
   updateAdminStatus(

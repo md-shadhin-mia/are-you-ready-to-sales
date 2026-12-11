@@ -9,6 +9,7 @@ import { ConfigService } from "@nestjs/config";
 import { PrismaService } from "../prisma/prisma.service";
 import { RedisService } from "../redis/redis.service";
 import { PasswordService } from "./password.service";
+import { DynamicPermissionsGuard } from "./dynamic-permissions.guard";
 import { RegisterDto, LoginDto } from "./dto/auth.dto";
 import { UserRole } from "@repo/db";
 import { randomUUID } from "crypto";
@@ -26,6 +27,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly passwordService: PasswordService,
+    private readonly permissionsGuard: DynamicPermissionsGuard,
   ) {
     const accessSecret = this.configService.get<string>("JWT_ACCESS_SECRET");
     const refreshSecret = this.configService.get<string>("JWT_REFRESH_SECRET");
@@ -82,6 +84,20 @@ export class AuthService {
   async login(dto: LoginDto) {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email.toLowerCase() },
+      include: {
+        roleAssignments: {
+          include: {
+            role: {
+              select: {
+                id: true,
+                name: true,
+                description: true,
+                isSystemRole: true,
+              },
+            },
+          },
+        },
+      },
     });
 
     if (!user || !user.isActive) {
@@ -98,9 +114,22 @@ export class AuthService {
     }
 
     const tokens = await this.generateTokens(user.id, user.email, user.role);
+    const assignedRoles = (user.roleAssignments || []).map((ra) => ra.role);
+    const effectivePermissions =
+      user.role === UserRole.SUPER_ADMIN ||
+      assignedRoles.some((r) => r.name === "SUPER_ADMIN")
+        ? ["*"]
+        : await this.permissionsGuard.resolveUserPermissions(user.id, user.role);
 
-    const { passwordHash: _, ...safeUser } = user;
-    return { user: safeUser, ...tokens };
+    const { passwordHash: _, roleAssignments: __, ...safeUser } = user;
+    return {
+      user: {
+        ...safeUser,
+        assignedRoles,
+        effectivePermissions,
+      },
+      ...tokens,
+    };
   }
 
   async refresh(refreshToken: string) {
@@ -172,6 +201,18 @@ export class AuthService {
             logoUrl: true,
           },
         },
+        roleAssignments: {
+          select: {
+            role: {
+              select: {
+                id: true,
+                name: true,
+                description: true,
+                isSystemRole: true,
+              },
+            },
+          },
+        },
       },
     });
 
@@ -179,7 +220,19 @@ export class AuthService {
       throw new NotFoundException("User not found");
     }
 
-    return user;
+    const assignedRoles = (user.roleAssignments || []).map((ra) => ra.role);
+    const effectivePermissions =
+      user.role === UserRole.SUPER_ADMIN ||
+      assignedRoles.some((r) => r.name === "SUPER_ADMIN")
+        ? ["*"]
+        : await this.permissionsGuard.resolveUserPermissions(user.id, user.role);
+
+    const { roleAssignments: _, ...baseUser } = user;
+    return {
+      ...baseUser,
+      assignedRoles,
+      effectivePermissions,
+    };
   }
 
   private async generateTokens(userId: string, email: string, role: string) {

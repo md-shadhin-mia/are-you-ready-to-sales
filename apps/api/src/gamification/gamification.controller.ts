@@ -17,6 +17,8 @@ import {
 import { GamificationService } from "./gamification.service";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { RolesGuard } from "../auth/roles.guard";
+import { DynamicPermissionsGuard } from "../auth/dynamic-permissions.guard";
+import { RequirePermission } from "../auth/permissions.decorator";
 import { Roles } from "../auth/roles.decorator";
 import { UserRole } from "@repo/db";
 import { Request } from "express";
@@ -59,8 +61,8 @@ export class GamificationController {
   // ----------------------------------------------------
 
   @Get("admin/gamification/challenges")
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.SUPER_ADMIN, UserRole.INSTITUTE_ADMIN, UserRole.TRAINING_MANAGER)
+  @UseGuards(JwtAuthGuard, DynamicPermissionsGuard)
+  @RequirePermission("challenges:manage")
   @ApiBearerAuth()
   @ApiOperation({ summary: "List all platform milestones and gamification challenges" })
   @ApiResponse({ status: 200, description: "List of all challenges" })
@@ -69,8 +71,8 @@ export class GamificationController {
   }
 
   @Get("admin/gamification/overview")
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.SUPER_ADMIN, UserRole.INSTITUTE_ADMIN, UserRole.TRAINING_MANAGER)
+  @UseGuards(JwtAuthGuard, DynamicPermissionsGuard)
+  @RequirePermission("challenges:manage")
   @ApiBearerAuth()
   @ApiOperation({ summary: "Get student level distribution and gamification metrics" })
   @ApiResponse({ status: 200, description: "Gamification overview returned" })

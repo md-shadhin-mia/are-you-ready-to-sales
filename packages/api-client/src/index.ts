@@ -4,15 +4,24 @@ export interface ApiResponse<T = any> {
   statusCode?: number;
 }
 
+export interface AssignedRoleSummary {
+  id: string;
+  name: string;
+  description?: string | null;
+  isSystemRole: boolean;
+}
+
 export interface User {
   id: string;
   email: string;
   fullName: string;
-  phone?: string;
+  phone?: string | null;
   role: string;
   isActive: boolean;
   isVerified: boolean;
   stores?: any[];
+  assignedRoles?: AssignedRoleSummary[];
+  effectivePermissions?: string[];
   createdAt: string;
 }
 
@@ -593,6 +602,39 @@ export interface Role {
   permissions?: Permission[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface StaffUser {
+  id: string;
+  email: string;
+  fullName: string;
+  phone?: string | null;
+  role: string;
+  isActive: boolean;
+  isVerified: boolean;
+  assignedRoles: AssignedRoleSummary[];
+  effectivePermissions: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateStaffUserPayload {
+  fullName: string;
+  email: string;
+  password: string;
+  phone?: string;
+  roleIds: string[];
+  primaryRole?: string;
+  isActive?: boolean;
+}
+
+export interface UpdateStaffUserPayload {
+  fullName?: string;
+  phone?: string;
+  password?: string;
+  roleIds?: string[];
+  primaryRole?: string;
+  isActive?: boolean;
 }
 
 export interface PayoutRequest {
@@ -1846,6 +1888,13 @@ export class PlatformApiClient {
     getRoles: (token: string) =>
       this.request<Role[]>("/api/v1/admin/roles", { method: "GET" }, token),
 
+    syncPresetRoles: (token: string) =>
+      this.request<{
+        syncedPermissions: number;
+        presetRolesTotal: number;
+        createdRoles: number;
+      }>("/api/v1/admin/roles/sync-presets", { method: "POST" }, token),
+
     createRole: (
       dto: { name: string; description?: string; permissionIds?: string[] },
       token: string,
@@ -1877,6 +1926,48 @@ export class PlatformApiClient {
       this.request<{ all: Permission[]; grouped: Record<string, Permission[]> }>(
         "/api/v1/admin/roles/permissions",
         { method: "GET" },
+        token,
+      ),
+
+    getStaffUsers: (
+      params: { search?: string; roleId?: string; includeInactive?: boolean } = {},
+      token: string,
+    ) => {
+      const q = new URLSearchParams();
+      if (params.search) q.append("search", params.search);
+      if (params.roleId) q.append("roleId", params.roleId);
+      if (params.includeInactive !== undefined) {
+        q.append("includeInactive", String(params.includeInactive));
+      }
+      const queryStr = q.toString() ? `?${q.toString()}` : "";
+      return this.request<StaffUser[]>(
+        `/api/v1/admin/roles/staff${queryStr}`,
+        { method: "GET" },
+        token,
+      );
+    },
+
+    createStaffUser: (dto: CreateStaffUserPayload, token: string) =>
+      this.request<StaffUser>(
+        "/api/v1/admin/roles/staff",
+        {
+          method: "POST",
+          body: JSON.stringify(dto),
+        },
+        token,
+      ),
+
+    updateStaffUser: (
+      userId: string,
+      dto: UpdateStaffUserPayload,
+      token: string,
+    ) =>
+      this.request<StaffUser>(
+        `/api/v1/admin/roles/staff/${userId}`,
+        {
+          method: "PUT",
+          body: JSON.stringify(dto),
+        },
         token,
       ),
 

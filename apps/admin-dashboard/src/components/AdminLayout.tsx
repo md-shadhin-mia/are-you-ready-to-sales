@@ -37,6 +37,12 @@ import {
 import { Badge, Button } from "@repo/ui";
 import { WinLogo } from "./WinLogo";
 import { apiClient } from "@repo/api-client";
+import {
+  canAccessTab,
+  formatRoleLabel,
+  getUserInitials,
+  hasAnyPermission,
+} from "../config/rbacAccess";
 
 export type AdminDashboardTab =
   | "overview"
@@ -194,35 +200,41 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   const token = localStorage.getItem("admin_token") || "";
 
   useEffect(() => {
-    if (token) {
-      apiClient.adminDashboard
-        .getAlerts(token)
-        .then((res) => {
-          if (res?.urgentAlertsCount !== undefined) {
-            setAlertBubbleCount(res.urgentAlertsCount);
-          }
-        })
-        .catch(() => {});
+    if (token && user) {
+      if (hasAnyPermission(user, ["students:view"])) {
+        apiClient.adminDashboard
+          .getAlerts(token)
+          .then((res) => {
+            if (res?.urgentAlertsCount !== undefined) {
+              setAlertBubbleCount(res.urgentAlertsCount);
+            }
+          })
+          .catch(() => {});
+      }
 
-      apiClient.orders
-        .getCounts(token)
-        .then((counts) => {
-          if (counts && counts.all > 0) {
-            setOrderCounts(counts);
-          }
-        })
-        .catch(() => {});
+      if (hasAnyPermission(user, ["orders:read", "orders:dispatch", "orders:returns"])) {
+        apiClient.orders
+          .getCounts(token)
+          .then((counts) => {
+            if (counts && counts.all > 0) {
+              setOrderCounts(counts);
+            }
+          })
+          .catch(() => {});
+      }
 
-      apiClient.finance
-        .getAdminPayouts({ status: "PENDING" }, token)
-        .then((res: any) => {
-          if (res?.pendingCount !== undefined) {
-            setPendingPayoutsCount(res.pendingCount);
-          }
-        })
-        .catch(() => {});
+      if (hasAnyPermission(user, ["finance:payout"])) {
+        apiClient.finance
+          .getAdminPayouts({ status: "PENDING" }, token)
+          .then((res: any) => {
+            if (res?.pendingCount !== undefined) {
+              setPendingPayoutsCount(res.pendingCount);
+            }
+          })
+          .catch(() => {});
+      }
     }
-  }, [token]);
+  }, [token, user]);
 
   // Keep parent accordion open if child is active
   useEffect(() => {
@@ -262,6 +274,19 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
     setMobileOpen(false);
   };
 
+  const canShow = (tab: AdminDashboardTab) => canAccessTab(user, tab);
+  const canShowAny = (tabs: AdminDashboardTab[]) =>
+    tabs.some((tab) => canAccessTab(user, tab));
+
+  const assignedRoleNames: string[] = Array.isArray(user?.assignedRoles) && user.assignedRoles.length > 0
+    ? user.assignedRoles.map((r: any) => r.name)
+    : user?.role
+      ? [user.role]
+      : ["SUPER_ADMIN"];
+  const userInitials = getUserInitials(user?.fullName);
+  const primaryRoleDisplay = formatRoleLabel(assignedRoleNames[0] || user?.role || "SUPER_ADMIN");
+  const extraRolesCount = Math.max(0, assignedRoleNames.length - 1);
+
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background text-foreground">
       {/* Mobile Backdrop */}
@@ -292,6 +317,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         {/* Navigation Items (Scrollable Tree) */}
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-3 text-xs font-medium custom-scrollbar">
           {/* Executive Dashboard */}
+          {canShow("overview") && (
           <button
             onClick={() => handleNavigate("overview")}
             className={`group relative flex w-full cursor-pointer items-center justify-between rounded-md px-3 py-2 transition-colors ${
@@ -313,8 +339,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             </div>
             
           </button>
+          )}
 
           {/* 1. Students (Accordion) */}
+          {canShowAny(["students_pending", "students_registered", "students_cancelled", "students_profit_payment"]) && (
           <div>
             <button
               onClick={() => toggleSection("students")}
@@ -342,7 +370,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                   { id: "students_registered", label: "Registered Students" },
                   { id: "students_cancelled", label: "Cancel Students" },
                   { id: "students_profit_payment", label: "Students Profit Payment" },
-                ].map((sub) => {
+                ]
+                  .filter((sub) => canShow(sub.id as AdminDashboardTab))
+                  .map((sub) => {
                   const active =
                     activeTab === sub.id ||
                     (sub.id === "students_registered" && activeTab === "students") ||
@@ -374,8 +404,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               </div>
             )}
           </div>
+          )}
 
           {/* 2. Branches (Single Menu) */}
+          {canShow("branches") && (
           <button
             onClick={() => handleNavigate("branches")}
             className={`group relative flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 transition-colors ${
@@ -394,8 +426,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             />
             <span className="truncate">Branches</span>
           </button>
+          )}
 
           {/* 3. Student Batches (Single Menu) */}
+          {canShow("batches") && (
           <button
             onClick={() => handleNavigate("batches")}
             className={`group relative flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 transition-colors ${
@@ -414,8 +448,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             />
             <span className="truncate">Student Batches</span>
           </button>
+          )}
 
           {/* 4. Orders (Accordion) */}
+          {canShow("orders_overview") && (
           <div>
             <button
               onClick={() => toggleSection("orders")}
@@ -482,8 +518,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               </div>
             )}
           </div>
+          )}
 
           {/* 5. In Courier (Single Menu) */}
+          {canShow("in_courier") && (
           <button
             onClick={() => handleNavigate("in_courier")}
             className={`group relative flex w-full cursor-pointer items-center justify-between rounded-md px-3 py-2 transition-colors ${
@@ -505,8 +543,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             </div>
             <span className="flex h-5 items-center justify-center rounded-full bg-[#0052FF] px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">3</span>
           </button>
+          )}
 
           {/* 6. Exchange Orders (Accordion) */}
+          {canShow("exchange_overview") && (
           <div>
             <button
               onClick={() => toggleSection("exchange")}
@@ -564,8 +604,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               </div>
             )}
           </div>
+          )}
 
           {/* 7. Seller Panel (Accordion) */}
+          {canShow("sellers_overview") && (
           <div>
             <button
               onClick={() => toggleSection("sellers")}
@@ -615,8 +657,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               </div>
             )}
           </div>
+          )}
 
           {/* 8. Payments (Accordion) */}
+          {canShowAny(["payments_requests", "payments_paid", "payments_methods"]) && (
           <div>
             <button
               onClick={() => toggleSection("payments")}
@@ -646,7 +690,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                   { id: "payments_requests", label: "Payment Requests", count: pendingPayoutsCount },
                   { id: "payments_paid", label: "Payment Paid" },
                   { id: "payments_methods", label: "Payment Methods" },
-                ].map((sub) => {
+                ]
+                  .filter((sub) => canShow(sub.id as AdminDashboardTab))
+                  .map((sub) => {
                   const active =
                     activeTab === sub.id ||
                     (sub.id === "payments_requests" && activeTab === "payouts");
@@ -672,8 +718,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               </div>
             )}
           </div>
+          )}
 
           {/* 9. Purchases (Accordion) */}
+          {canShow("purchases_manage") && (
           <div>
             <button
               onClick={() => toggleSection("purchases")}
@@ -722,8 +770,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               </div>
             )}
           </div>
+          )}
 
           {/* 10. Products (Accordion) */}
+          {canShow("products_catalog") && (
           <div>
             <button
               onClick={() => toggleSection("products")}
@@ -777,8 +827,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               </div>
             )}
           </div>
+          )}
 
           {/* 11. Inventory (Accordion) */}
+          {canShowAny(["inventory_stock", "inventory_ledger", "inventory_adjustments"]) && (
           <div>
             <button
               onClick={() => toggleSection("inventory")}
@@ -805,7 +857,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                   { id: "inventory_stock", label: "Stock" },
                   { id: "inventory_ledger", label: "Ledger" },
                   { id: "inventory_adjustments", label: "Adjustments" },
-                ].map((sub) => {
+                ]
+                  .filter((sub) => canShow(sub.id as AdminDashboardTab))
+                  .map((sub) => {
                   const active = activeTab === sub.id;
                   return (
                     <button
@@ -824,8 +878,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               </div>
             )}
           </div>
+          )}
 
           {/* 12. Reports (Accordion) */}
+          {canShow("reports_courier_status") && (
           <div>
             <button
               onClick={() => toggleSection("reports")}
@@ -871,8 +927,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               </div>
             )}
           </div>
+          )}
 
           {/* 13. Wholesale (Accordion) */}
+          {canShow("wholesale_manage") && (
           <div>
             <button
               onClick={() => toggleSection("wholesale")}
@@ -918,8 +976,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               </div>
             )}
           </div>
+          )}
 
           {/* 14. Suppliers (Single Menu) */}
+          {canShow("suppliers") && (
           <button
             onClick={() => handleNavigate("suppliers")}
             className={`group relative flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 transition-colors ${
@@ -938,8 +998,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             />
             <span className="truncate">Suppliers</span>
           </button>
+          )}
 
           {/* 15. Site Settings (Accordion) */}
+          {canShow("settings_general") && (
           <div>
             <button
               onClick={() => toggleSection("settings")}
@@ -984,8 +1046,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               </div>
             )}
           </div>
+          )}
 
           {/* 16. About Us (Single Menu) */}
+          {canShow("about_us") && (
           <button
             onClick={() => handleNavigate("about_us")}
             className={`group relative flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 transition-colors ${
@@ -1004,8 +1068,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             />
             <span className="truncate">About Us</span>
           </button>
+          )}
 
           {/* 17. Employees (Accordion) */}
+          {canShowAny(["employees_list", "employees_add", "employees_commissions", "employees_penalties", "employees_salary"]) && (
           <div>
             <button
               onClick={() => toggleSection("employees")}
@@ -1053,8 +1119,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               </div>
             )}
           </div>
+          )}
 
           {/* 18. Banner (Single Menu) */}
+          {canShow("banner") && (
           <button
             onClick={() => handleNavigate("banner")}
             className={`group relative flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 transition-colors ${
@@ -1073,8 +1141,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             />
             <span className="truncate">Banner</span>
           </button>
+          )}
 
           {/* 19. Faq (Single Menu) */}
+          {canShow("faq") && (
           <button
             onClick={() => handleNavigate("faq")}
             className={`group relative flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-2 transition-colors ${
@@ -1093,14 +1163,18 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             />
             <span className="truncate">Faq</span>
           </button>
+          )}
 
           {/* Platform Governance Section */}
+          {canShowAny(["reviews", "challenges", "roles"]) && (
+          <>
           <div className="pt-4 pb-1">
             <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400/70">
               Platform & Governance
             </p>
           </div>
 
+          {canShow("reviews") && (
           <button
             onClick={() => handleNavigate("reviews")}
             className={`group flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-1.5 text-xs transition-colors ${
@@ -1112,7 +1186,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             <MessageSquare className="h-4 w-4 shrink-0" />
             <span>Review Moderation</span>
           </button>
+          )}
 
+          {canShow("challenges") && (
           <button
             onClick={() => handleNavigate("challenges")}
             className={`group flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-1.5 text-xs transition-colors ${
@@ -1124,7 +1200,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             <Trophy className="h-4 w-4 shrink-0" />
             <span>Milestones & XP</span>
           </button>
+          )}
 
+          {canShow("roles") && (
           <button
             onClick={() => handleNavigate("roles")}
             className={`group flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-1.5 text-xs transition-colors ${
@@ -1136,6 +1214,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             <ShieldCheck className="h-4 w-4 shrink-0" />
             <span>Roles & RBAC</span>
           </button>
+          )}
+          </>
+          )}
         </nav>
 
         {/* User Footer */}
@@ -1143,14 +1224,18 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           <div className="flex items-center justify-between rounded-lg bg-white/5 p-2">
             <div className="flex items-center gap-3 min-w-0">
               <div className="h-8 w-8 rounded-full bg-[#0052FF] text-white flex items-center justify-center font-bold text-xs shrink-0 select-none">
-                SA
+                {userInitials}
               </div>
               <div className="min-w-0">
                 <p className="truncate text-xs font-semibold text-white">
                   {user?.fullName || "Platform Super Admin"}
                 </p>
-                <p className="truncate font-mono text-[10px] text-slate-400">
-                  {user?.role || "SUPER_ADMIN"}
+                <p
+                  className="truncate font-mono text-[10px] text-slate-400"
+                  title={assignedRoleNames.join(", ")}
+                >
+                  {primaryRoleDisplay}
+                  {extraRolesCount > 0 ? ` +${extraRolesCount} role${extraRolesCount > 1 ? "s" : ""}` : ""}
                 </p>
               </div>
             </div>
@@ -1159,7 +1244,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               title="Sign out"
               className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-white/10 hover:text-white"
             >
-              <ChevronDown className="h-4 w-4" />
+              <LogOut className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -1216,7 +1301,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
 
             {/* User Avatar Circle */}
             <div className="h-8 w-8 rounded-full bg-[#0E2046] text-white flex items-center justify-center font-bold text-xs select-none">
-              SA
+              {userInitials}
             </div>
           </div>
         </header>

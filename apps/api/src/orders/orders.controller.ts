@@ -29,6 +29,8 @@ import {
 } from "./dto/order.dto";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { RolesGuard } from "../auth/roles.guard";
+import { DynamicPermissionsGuard } from "../auth/dynamic-permissions.guard";
+import { RequirePermission } from "../auth/permissions.decorator";
 import { Roles } from "../auth/roles.decorator";
 import { UserRole, OrderStatus } from "@repo/db";
 import { Request } from "express";
@@ -82,8 +84,8 @@ export class OrdersController {
   // ----------------------------------------------------
 
   @Get("admin/orders")
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.SUPER_ADMIN, UserRole.INSTITUTE_ADMIN, UserRole.ORDER_MANAGER)
+  @UseGuards(JwtAuthGuard, DynamicPermissionsGuard)
+  @RequirePermission("orders:read")
   @ApiBearerAuth()
   @ApiOperation({ summary: "Global fulfillment queue across all stores" })
   @ApiResponse({ status: 200, description: "All orders returned" })
@@ -92,8 +94,8 @@ export class OrdersController {
   }
 
   @Get("admin/orders/counts")
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.SUPER_ADMIN, UserRole.INSTITUTE_ADMIN, UserRole.ORDER_MANAGER)
+  @UseGuards(JwtAuthGuard, DynamicPermissionsGuard)
+  @RequirePermission("orders:read")
   @ApiBearerAuth()
   @ApiOperation({ summary: "Aggregated volume counts for all 11 order queues" })
   getOrderCounts() {
@@ -101,8 +103,8 @@ export class OrdersController {
   }
 
   @Post("admin/orders/:id/invoice")
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.SUPER_ADMIN, UserRole.INSTITUTE_ADMIN, UserRole.ORDER_MANAGER)
+  @UseGuards(JwtAuthGuard, DynamicPermissionsGuard)
+  @RequirePermission("orders:dispatch")
   @ApiBearerAuth()
   @ApiOperation({ summary: "Generate tax invoice and move order to INVOICED" })
   invoiceOrder(@Param("id") id: string) {
@@ -111,8 +113,8 @@ export class OrdersController {
 
   @Post("admin/orders/bulk-invoice")
   @HttpCode(200)
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.SUPER_ADMIN, UserRole.INSTITUTE_ADMIN, UserRole.ORDER_MANAGER)
+  @UseGuards(JwtAuthGuard, DynamicPermissionsGuard)
+  @RequirePermission("orders:dispatch")
   @ApiBearerAuth()
   @ApiOperation({ summary: "Invoice many NEW orders atomically with one batched update" })
   bulkInvoice(@Body() dto: BulkInvoiceDto) {
@@ -121,8 +123,8 @@ export class OrdersController {
 
   @Post("admin/orders/:id/partial-delivery")
   @HttpCode(200)
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.SUPER_ADMIN, UserRole.INSTITUTE_ADMIN, UserRole.ORDER_MANAGER)
+  @UseGuards(JwtAuthGuard, DynamicPermissionsGuard)
+  @RequirePermission("orders:returns")
   @ApiBearerAuth()
   @ApiOperation({ summary: "Split a partially accepted delivery into accepted invoice and return manifest" })
   partialDelivery(@Param("id") id: string, @Body() dto: PartialDeliveryDto) {
@@ -130,8 +132,8 @@ export class OrdersController {
   }
 
   @Post("admin/orders/:id/hold")
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.SUPER_ADMIN, UserRole.INSTITUTE_ADMIN, UserRole.ORDER_MANAGER)
+  @UseGuards(JwtAuthGuard, DynamicPermissionsGuard)
+  @RequirePermission("orders:dispatch")
   @ApiBearerAuth()
   @ApiOperation({ summary: "Put order on hold with documented reason" })
   holdOrder(@Param("id") id: string, @Body() body: StatusReasonDto) {
@@ -139,8 +141,8 @@ export class OrdersController {
   }
 
   @Post("admin/orders/:id/unmatch")
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.SUPER_ADMIN, UserRole.INSTITUTE_ADMIN, UserRole.ORDER_MANAGER)
+  @UseGuards(JwtAuthGuard, DynamicPermissionsGuard)
+  @RequirePermission("orders:dispatch")
   @ApiBearerAuth()
   @ApiOperation({ summary: "Quarantine barcode/SKU discrepancy to UNMATCH" })
   unmatchOrder(@Param("id") id: string, @Body() body: StatusReasonDto) {
@@ -148,8 +150,8 @@ export class OrdersController {
   }
 
   @Post("admin/orders/:id/reconcile")
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.SUPER_ADMIN, UserRole.INSTITUTE_ADMIN, UserRole.ORDER_MANAGER)
+  @UseGuards(JwtAuthGuard, DynamicPermissionsGuard)
+  @RequirePermission("orders:dispatch")
   @ApiBearerAuth()
   @ApiOperation({ summary: "Reconcile unmatch discrepancy and return to fulfillment" })
   reconcileUnmatch(
@@ -160,8 +162,8 @@ export class OrdersController {
   }
 
   @Post("admin/orders/:id/exchange")
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.SUPER_ADMIN, UserRole.INSTITUTE_ADMIN, UserRole.ORDER_MANAGER)
+  @UseGuards(JwtAuthGuard, DynamicPermissionsGuard)
+  @RequirePermission("orders:returns")
   @ApiBearerAuth()
   @ApiOperation({ summary: "Initiate product or course swap transaction" })
   exchangeOrder(@Param("id") id: string, @Body() body: { notes?: string }) {
@@ -169,8 +171,8 @@ export class OrdersController {
   }
 
   @Patch("admin/orders/:id/dispatch")
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.SUPER_ADMIN, UserRole.INSTITUTE_ADMIN, UserRole.ORDER_MANAGER)
+  @UseGuards(JwtAuthGuard, DynamicPermissionsGuard)
+  @RequirePermission("orders:dispatch")
   @ApiBearerAuth()
   @ApiOperation({ summary: "Dispatch order with courier tracking information" })
   @ApiResponse({ status: 200, description: "Order marked as SHIPPED with tracking" })
@@ -182,8 +184,8 @@ export class OrdersController {
   }
 
   @Patch("admin/orders/:id/status")
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.SUPER_ADMIN, UserRole.INSTITUTE_ADMIN, UserRole.ORDER_MANAGER)
+  @UseGuards(JwtAuthGuard, DynamicPermissionsGuard)
+  @RequirePermission("orders:dispatch")
   @ApiBearerAuth()
   @ApiOperation({ summary: "Update order fulfillment status (with stock restitution on cancel)" })
   @ApiResponse({ status: 200, description: "Order status updated" })
